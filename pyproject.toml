@@ -1,0 +1,59 @@
+[project]
+name = "finanzwaechter"
+version = "0.1.0"
+description = "FinanzWaechter - Bilingual Django + Pandas + PostgreSQL reconciliation workbench"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "Django>=5.2,<5.3",
+    "djangorestframework>=3.18.2,<4.0",
+    "drf-spectacular>=0.28,<0.30",
+    "pandas>=2.2,<2.4",
+    "psycopg[binary]>=3.2,<3.4",
+    "whitenoise>=6.8,<6.12",
+]
+
+[dependency-groups]
+dev = [
+    "bandit>=1.8,<2.0",
+    "django-stubs>=5.2,<5.3",
+    "mypy>=1.15,<2.0",
+    "pandas-stubs>=2.2,<2.4",
+    "pip-audit>=2.9,<3.0",
+    "pytest>=9.0.3,<10.0",
+    "pytest-django>=4.10,<5.0",
+    "ruff>=0.11,<1.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+exclude = ["*/migrations/*", ".venv", ".pgdata"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "DJ", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S108"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+addopts = "--strict-markers --tb=short"
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+strict_optional = true
+ignore_missing_imports = false
+exclude = ["migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[[tool.mypy.overrides]]
+module = ["whitenoise.*"]
+ignore_missing_imports = true

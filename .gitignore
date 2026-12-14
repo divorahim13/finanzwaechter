@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Local environment & database
+.env
+.env.local
+.pgdata/
+*.log
+staticfiles/
+
+# Node / temporary tooling
+node_modules/
+.tmp_assets/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
