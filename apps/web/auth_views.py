@@ -40,6 +40,11 @@ def staff_login_view(request: HttpRequest) -> HttpResponse:
         error_message = t["login_error"]
         status_code = 401
 
+    session_expired_notice = ""
+    raw_get_next = request.GET.get("next") or ""
+    if request.method == "GET" and raw_get_next.startswith(("/abgleich", "/importe", "/workspace")):
+        session_expired_notice = t["session_expired_msg"]
+
     return render(
         request,
         "web/login.html",
@@ -52,6 +57,7 @@ def staff_login_view(request: HttpRequest) -> HttpResponse:
             "next_url": safe_next,
             "username_value": username_value,
             "error_message": error_message,
+            "session_expired_notice": session_expired_notice,
             "lang_de_url": f"/login/?lang=de&next={safe_next}",
             "lang_en_url": f"/login/?lang=en&next={safe_next}",
         },

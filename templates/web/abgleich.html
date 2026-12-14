@@ -370,7 +370,7 @@
           </div>
 
           {% if page_obj.paginator.num_pages > 1 %}
-            <nav class="fw-pagination" aria-label="Pagination">
+            <nav class="fw-pagination" aria-label="{{ t.aria_pagination }}">
               {% if prev_url %}
                 <a class="btn btn-sm fw-btn-ghost" href="{{ prev_url }}">{{ t.pagination_prev }}</a>
               {% endif %}
@@ -388,7 +388,7 @@
       <aside
         class="fw-detail-pane"
         id="fwDetailPane"
-        aria-label="Case detail"
+        aria-label="{{ t.aria_case_detail }}"
         data-lang="{{ lang }}"
         data-loading-text="{{ t.js_loading_text }}"
         data-network-error="{{ t.js_network_error }}"

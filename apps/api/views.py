@@ -991,6 +991,7 @@ class DemoResetApiView(APIView):
     @extend_schema(
         tags=["Demo"],
         summary="Reset simulated actions in the current visitor demo session only",
+        request=None,
         responses={204: None},
     )
     def post(self, request: Request) -> Response:
@@ -998,6 +999,7 @@ class DemoResetApiView(APIView):
         return Response(status=204)
 
 
+@extend_schema(exclude=True)
 class ScopedOpenApiSchemaView(SpectacularAPIView):
     """Expose public read/demo schema to visitors; full internal spec only to staff (04 & AT13)."""
 

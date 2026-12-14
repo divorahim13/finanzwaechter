@@ -305,6 +305,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "ev_f04_columns_label": "Erlaubte Exportspalten",
         "session_expired_msg": "Sitzung abgelaufen. Erneut anmelden.",
+        "import_col_side": "Quelle",
+        "import_col_column": "Spalte",
+        "import_col_details": "Hinweis",
+        "aria_case_detail": "Falldetails",
+        "aria_pagination": "Seitennavigation",
+        "aria_language": "Sprache wählen",
     },
     "en": {
         "brand_name": "FinanzWächter",
@@ -597,6 +603,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "ev_f04_columns_label": "Allowed export columns",
         "session_expired_msg": "Session expired. Sign in again.",
+        "import_col_side": "Source",
+        "import_col_column": "Column",
+        "import_col_details": "Fix hint",
+        "aria_case_detail": "Case details",
+        "aria_pagination": "Pagination",
+        "aria_language": "Select language",
     },
 }
 

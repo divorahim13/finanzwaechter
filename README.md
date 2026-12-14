@@ -1,20 +1,18 @@
-# FinanzWächter (M1 + M2 · Local Slice)
+# FinanzWächter (M1–M3 · Local Complete)
 
-Bilingual (`DE` / `EN`) Django 5.2 LTS + Bootstrap 5.3 + Pandas + PostgreSQL 16 reconciliation workbench built strictly to the `FinanzWächter PM v1.0` specification (`FW-1` / `DE-1` / `F04`).
+Bilingual (`DE` / `EN`) Django 5.2 LTS + Django REST Framework + Bootstrap 5.3 + Pandas + PostgreSQL 16 reconciliation workbench built strictly to the `FinanzWächter PM v1.0` specification (`FW-1` / `DE-1` / `F04`).
 
-## Scope Implemented Through Milestone 2
+## Scope Implemented Through Milestone 3
 
 - **M1-01..03 (Foundation, Pandas FW-1 Engine, Local Demo UI):** Python 3.12 (`uv.lock`), Django 5.2.20 LTS, PostgreSQL 16.13 schema with signed 64-bit cents & DB constraints, DE-1 CSV validator, pure Pandas FW-1 engine with separate per-side grouping before 1:1 outer merge, strict CSP middleware, and Bootstrap 5.3.3 `DE`/`EN` demo UI (`/?demo=1`).
-- **M2-01 (Staff CSV Import, Preview & Idempotent Confirm):** Scoped staff Analyst upload (`/importe/`), 30-minute private preview (`/importe/<id>/preview/`), raw file discard after validation, explicit duplicate approval, idempotency keys (`IdempotencyRecord`, 24h), concurrency protection (`409`), expiration (`410`), and sample CSV downloads (`/importe/samples/<name>`).
-- **M2-02 (Four-Eyes Human Review, Concurrency Lock & Demo Sandbox):** Versioned `Review` + append-only `ReviewEvent` state machine (`OPEN -> IN_REVIEW -> CLOSED -> IN_REVIEW`) with four-eyes separation of duties (`Analyst` starts; different `Reviewer` closes/reopens), `409` optimistic locking with draft-note preservation, staff `/login/` & POST `/logout/`, multi-org run isolation (`/abgleich/<run_id>/`), and isolated per-session visitor demo simulation (`/demo/cases/<id>/start-review/` & `/demo/reset/`).
-- **M2-03 (Strict F04 CSV Export & Run Details):** 11-column structured CSV export (`DE-1` `;` & `EN-1` `,`, zero free-text fields, exact filter/sort parity across all pages) and Layar D `Ergebnisdetails` (`/ergebnis/` & `/abgleich/<run_id>/ergebnis/`) with Pandas runtime, control totals, and clickable accessible horizontal bar chart by reason.
+- **M2-01..03 (Staff Imports, Four-Eyes Human Review, F04 Export & Run Details):** Scoped staff Analyst upload (`/importe/`), 30-min private preview & idempotent confirm, versioned `Review` + append-only `ReviewEvent` with four-eyes SoD & `409` optimistic locking, isolated visitor demo sandbox + reset, strict 11-column `F04` CSV export (`DE-1` `;` & `EN-1` `,`), and Layar D `Ergebnisdetails` clickable bar chart.
+- **M3-01 (DRF v1 API, Scoped OpenAPI & Live JS Detail Fetch):** Complete `/api/v1/` contract (`runs`, `cases`, `events`, `export`, `imports`, `confirm`, `reviews`, `demo/reviews`, `demo/reset`) with uniform safe error envelopes (`trace_id`), public vs staff scoped OpenAPI schema (`/api/schema/`), self-hosted Swagger UI (`/api/docs/`, zero CDN), Layar F API Guide (`/api/`), and live desktop detail panel fetching real DRF JSON with safe `textContent` rendering and full no-JS fallback.
+- **M3-02 (Public Security Evidence Register `Nachweise`):** Sanitized 8-control register (`/nachweise/`, `F01–F08`) separating proactive verification exercises (`F04`) from observed before/after CVE remediation (`F07`), blocking private findings (`is_public=False`) from public rendering.
+- **M3-03 (Bilingual DE/EN Polish, Error States & WCAG 2.2 AA):** Full key parity across all 6 screens, session-expired login notice, open-redirect protection, unsaved-draft guard, safe 403/404/500 templates, and reduced-motion / keyboard / 200%-zoom responsiveness.
 
-## Explicitly Deferred to M3–M4
+## Remaining Scope for Milestone 4
 
-- Django REST Framework endpoints & OpenAPI/Swagger UI (`/api/v1/`, `/api/docs/`) (`M3-01`)
-- Public security evidence register (`Nachweise`) & F04 regression evidence card (`M3-02`)
-- Full error-state & keyboard polish pass (`M3-03`)
-- Staging, performance benchmarks (p95 / 10,000 rows), recovery drill, and public deployment (`M4`)
+- Staging environment, remote GitHub Actions CI run, p95 / 10,000-row performance benchmarks (`AT19`), backup/recovery drill (`AT20`), manual desktop Excel/LibreOffice CSV check, 5-user usability test, and conditional public publication after Divo's approval.
 
 ## Local Setup & Verification
 

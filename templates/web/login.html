@@ -8,6 +8,10 @@
       <h1 id="login-heading" class="fw-page-h1 mb-1">{{ t.login_title }}</h1>
       <p class="fw-muted-text mb-4">{{ t.login_subtitle }}</p>
 
+      {% if session_expired_notice %}
+        <div class="fw-warn-banner mb-3" role="status">{{ session_expired_notice }}</div>
+      {% endif %}
+
       {% if error_message %}
         <div class="fw-error-banner mb-3" role="alert">{{ error_message }}</div>
       {% endif %}
