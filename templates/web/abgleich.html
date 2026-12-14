@@ -57,8 +57,26 @@
           </div>
         {% endif %}
 
-        {% if can_export and export_ready %}
-          <a href="{{ export_de_url }}" class="btn btn-sm fw-btn-ghost">{{ t.btn_export_csv }}</a>
+        {% if can_export %}
+          <details class="fw-export-details">
+            <summary class="btn btn-sm fw-btn-ghost fw-export-summary">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 2.2V10.4M4.8 7.6L8 10.8L11.2 7.6M2.5 13H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>{{ t.btn_export_csv }} ({{ filtered_count }})</span>
+            </summary>
+            <div class="fw-export-popover fw-card">
+              <div class="fw-bold small mb-1">{{ t.export_dialog_title }}</div>
+              <p class="small mb-2 fw-tabular">
+                {{ t.export_dialog_scope }} <strong>{{ filtered_count }}</strong>
+              </p>
+              <p class="small fw-muted-text mb-3">{{ t.export_dialog_rules }}</p>
+              <div class="d-flex flex-column gap-2">
+                <a href="{{ export_de_url }}" class="btn btn-sm fw-btn-primary">{{ t.export_profile_de }}</a>
+                <a href="{{ export_en_url }}" class="btn btn-sm fw-btn-ghost">{{ t.export_profile_en }}</a>
+              </div>
+            </div>
+          </details>
         {% endif %}
 
         {% if can_import or is_demo_mode %}

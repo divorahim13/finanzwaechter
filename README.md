@@ -1,21 +1,20 @@
-# FinanzWächter (M1 · Local Slice)
+# FinanzWächter (M1 + M2 · Local Slice)
 
-Bilingual (`DE` / `EN`) Django 5.2 LTS + Bootstrap 5.3 + Pandas + PostgreSQL 16 reconciliation workbench built strictly to the `FinanzWächter PM v1.0` specification (`FW-1` / `DE-1`).
+Bilingual (`DE` / `EN`) Django 5.2 LTS + Bootstrap 5.3 + Pandas + PostgreSQL 16 reconciliation workbench built strictly to the `FinanzWächter PM v1.0` specification (`FW-1` / `DE-1` / `F04`).
 
-## Scope Implemented in Milestone 1
+## Scope Implemented Through Milestone 2
 
-- **M1-01 (Foundation & CI):** Python 3.12 (`uv.lock`), Django 5.2 LTS, real PostgreSQL 16 schema with `BigIntegerField` signed 64-bit cents, `PROTECT` foreign keys, unique/check constraints, composite indexes, deny-by-default organization RBAC (`apps.accounts`), strict self-hosted CSP middleware, and GitHub Actions CI (`.github/workflows/ci.yml`).
-- **M1-02 (DE-1 Validation & Pandas FW-1 Engine):** Strict German CSV validator (`apps.imports.validator`), zero-float cent parsing, pure duplicate vs `source_id` conflict separation, separate per-side grouping before `pd.merge(..., validate="one_to_one")` (`apps.reconciliation.engine`), arithmetic & row-membership controls, atomic PostgreSQL persistence (`apps.reconciliation.services`), and `manage.py seed_demo`.
-- **M1-03 (Bootstrap 5.3 Local Demo UI):** Self-hosted Bootstrap 5.3.3 (`/?demo=1`, no login required), KPI strip + `FW-1` cent control proof, tabs (`Zu prüfen` / `Alle`), reason filter, reference search, sorting, desktop 62/38 split, mobile standalone detail with back-link state & focus restoration, full `DE`/`EN` formatting, and complete operation with JavaScript disabled.
+- **M1-01..03 (Foundation, Pandas FW-1 Engine, Local Demo UI):** Python 3.12 (`uv.lock`), Django 5.2.20 LTS, PostgreSQL 16.13 schema with signed 64-bit cents & DB constraints, DE-1 CSV validator, pure Pandas FW-1 engine with separate per-side grouping before 1:1 outer merge, strict CSP middleware, and Bootstrap 5.3.3 `DE`/`EN` demo UI (`/?demo=1`).
+- **M2-01 (Staff CSV Import, Preview & Idempotent Confirm):** Scoped staff Analyst upload (`/importe/`), 30-minute private preview (`/importe/<id>/preview/`), raw file discard after validation, explicit duplicate approval, idempotency keys (`IdempotencyRecord`, 24h), concurrency protection (`409`), expiration (`410`), and sample CSV downloads (`/importe/samples/<name>`).
+- **M2-02 (Four-Eyes Human Review, Concurrency Lock & Demo Sandbox):** Versioned `Review` + append-only `ReviewEvent` state machine (`OPEN -> IN_REVIEW -> CLOSED -> IN_REVIEW`) with four-eyes separation of duties (`Analyst` starts; different `Reviewer` closes/reopens), `409` optimistic locking with draft-note preservation, staff `/login/` & POST `/logout/`, multi-org run isolation (`/abgleich/<run_id>/`), and isolated per-session visitor demo simulation (`/demo/cases/<id>/start-review/` & `/demo/reset/`).
+- **M2-03 (Strict F04 CSV Export & Run Details):** 11-column structured CSV export (`DE-1` `;` & `EN-1` `,`, zero free-text fields, exact filter/sort parity across all pages) and Layar D `Ergebnisdetails` (`/ergebnis/` & `/abgleich/<run_id>/ergebnis/`) with Pandas runtime, control totals, and clickable accessible horizontal bar chart by reason.
 
-## Explicitly Deferred Beyond M1
+## Explicitly Deferred to M3–M4
 
-- Staff CSV upload UI & preview confirmation (`M2-01`)
-- Human review transitions (`OPEN -> IN_REVIEW -> CLOSED -> IN_REVIEW`), optimistic locking & demo sandbox actions (`M2-02`)
-- Filtered CSV export (`M2-03`)
-- Django REST Framework endpoints & OpenAPI/Swagger UI (`M3-01`)
-- Security evidence register page & F04 regression verification (`M3-02`)
-- Staging, production deployment, and public publication (`M4`)
+- Django REST Framework endpoints & OpenAPI/Swagger UI (`/api/v1/`, `/api/docs/`) (`M3-01`)
+- Public security evidence register (`Nachweise`) & F04 regression evidence card (`M3-02`)
+- Full error-state & keyboard polish pass (`M3-03`)
+- Staging, performance benchmarks (p95 / 10,000 rows), recovery drill, and public deployment (`M4`)
 
 ## Local Setup & Verification
 

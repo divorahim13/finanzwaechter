@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.nav_run_details }} · {{ t.brand_name }}{% endblock %}
+
+{% block content %}
+  <div class="fw-page-header">
+    <div class="fw-page-title-group">
+      <h1 class="fw-page-h1">{{ t.nav_run_details }}</h1>
+      <p class="fw-page-meta fw-tabular">
+        {{ run_vm.account_code }} · {{ run_vm.period_display }} · {{ run_vm.rule_version }} / {{ run_vm.profile }}
+      </p>
+    </div>
+
+    <div class="fw-page-actions">
+      <a href="{{ back_list_url }}" class="btn btn-sm fw-btn-ghost">← {{ t.nav_reconciliation }}</a>
+      {% if can_export %}
+        <a href="{{ export_de_url }}" class="btn btn-sm fw-btn-ghost">{{ t.btn_export_csv }} (DE-1)</a>
+        <a href="{{ export_en_url }}" class="btn btn-sm fw-btn-ghost">{{ t.btn_export_csv }} (EN-1)</a>
+      {% endif %}
+      {% if can_import or is_demo_mode %}
+        <a
+          href="/importe/{% if is_demo_mode %}?demo=1{% if lang == 'en' %}&amp;lang=en{% endif %}{% elif lang == 'en' %}?lang=en{% endif %}"
+          class="btn btn-sm fw-btn-primary"
+        >
+          {{ t.btn_new_reconciliation }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="fw-card p-4 mb-4" aria-label="{{ t.control_toggle }}">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h5 fw-bold mb-0">{{ t.control_toggle }}</h2>
+      {% if run_vm.control_passed %}
+        <span class="fw-control-pill">{{ t.control_status_ok }}</span>
+      {% endif %}
+    </div>
+
+    <div class="fw-control-grid px-0 pb-0">
+      <div class="fw-control-cell">
+        <span class="fw-control-key">{{ t.control_bank_total }}</span>
+        <span class="fw-control-val fw-tabular">{{ run_vm.bank_total_display }}</span>
+        <span class="fw-control-sub fw-tabular">{{ run_vm.bank_total_cents_display }}</span>
+      </div>
+      <div class="fw-control-cell">
+        <span class="fw-control-key">{{ t.control_ledger_total }}</span>
+        <span class="fw-control-val fw-tabular">{{ run_vm.ledger_total_display }}</span>
+        <span class="fw-control-sub fw-tabular">{{ run_vm.ledger_total_cents_display }}</span>
+      </div>
+      <div class="fw-control-cell">
+        <span class="fw-control-key">{{ t.control_net_delta }}</span>
+        <span class="fw-control-val fw-tabular">{{ run_vm.net_delta_display }}</span>
+        <span class="fw-control-sub fw-tabular">{{ run_vm.net_delta_cents_display }}</span>
+      </div>
+      <div class="fw-control-cell">
+        <span class="fw-control-key">{{ t.control_abs_delta }}</span>
+        <span class="fw-control-val fw-tabular">{{ run_vm.abs_delta_display }}</span>
+        <span class="fw-control-sub fw-tabular">{{ run_vm.abs_delta_cents_display }} · {{ t.control_abs_note }}</span>
+      </div>
+      <div class="fw-control-cell">
+        <span class="fw-control-key">{{ t.control_rows }}</span>
+        <span class="fw-control-val fw-tabular">{{ run_vm.total_unique_rows }}</span>
+        <span class="fw-control-sub fw-tabular">
+          Bank: {{ run_vm.bank_unique_rows }}/{{ run_vm.bank_input_rows }} ({{ t.import_preview_duplicates }}: {{ run_vm.bank_duplicate_rows }}) ·
+          {{ t.detail_ledger }}: {{ run_vm.ledger_unique_rows }}/{{ run_vm.ledger_input_rows }} ({{ t.import_preview_duplicates }}: {{ run_vm.ledger_duplicate_rows }})
+        </span>
+      </div>
+      <div class="fw-control-cell">
+        <span class="fw-control-key">{{ t.control_duration }}</span>
+        <span class="fw-control-val fw-tabular">{{ run_vm.processing_duration_ms }} ms</span>
+        <span class="fw-control-sub fw-tabular">{{ run_vm.completed_at_display }}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="fw-card p-4" aria-labelledby="reason-chart-title">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <h2 id="reason-chart-title" class="h5 fw-bold mb-1">{{ t.details_chart_title }}</h2>
+        <p class="fw-muted-text small mb-0">{{ t.details_chart_hint }}</p>
+      </div>
+      <a href="{{ clear_filter_url }}" class="btn btn-sm fw-btn-ghost">{{ t.filter_reset }}</a>
+    </div>
+
+    <!-- Accessible horizontal bar chart (clickable filters; readable without JS, hover, or color) -->
+    <div class="fw-bar-chart mb-4" role="list">
+      {% for item in breakdown %}
+        <a href="{{ item.filter_url }}" class="fw-bar-row" role="listitem">
+          <div class="fw-bar-label">
+            {% include "web/partials/reason_badge.html" with reason=item.reason label=item.label %}
+          </div>
+          <div class="fw-bar-track">
+            <progress
+              class="fw-reason-progress {% if item.reason == 'MATCHED' %}fw-progress-matched{% else %}fw-progress-warn{% endif %}"
+              value="{{ item.count }}"
+              max="{{ max_count }}"
+              aria-hidden="true"
+            ></progress>
+          </div>
+          <div class="fw-bar-nums fw-tabular">
+            <strong>{{ item.count }}</strong>
+            <span class="fw-muted-text">({{ item.pct }}%)</span>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+
+    <!-- Explicit accessible numeric breakdown table -->
+    <div class="table-responsive">
+      <table class="table fw-table mb-0">
+        <thead>
+          <tr>
+            <th scope="col">{{ t.filter_reason_label }}</th>
+            <th scope="col" class="text-end">{{ t.details_col_count }}</th>
+            <th scope="col" class="text-end">{{ t.details_col_net }}</th>
+            <th scope="col" class="text-end">{{ t.details_col_abs }}</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in breakdown %}
+            <tr>
+              <td>{{ item.label }}</td>
+              <td class="text-end fw-tabular fw-bold">{{ item.count }}</td>
+              <td class="text-end fw-tabular">{{ item.net_delta_display }}</td>
+              <td class="text-end fw-tabular">
+                {{ item.abs_delta_display }}
+                <span class="small fw-muted-text">({{ item.abs_delta_cents_display }})</span>
+              </td>
+              <td class="text-end">
+                <a href="{{ item.filter_url }}" class="btn btn-sm fw-btn-ghost">{{ t.details_filter_btn }}</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

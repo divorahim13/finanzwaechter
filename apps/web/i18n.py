@@ -198,6 +198,22 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "login_demo_hint": "Kein Konto nötig für die Demo?",
         "run_switcher_label": "Prüflauf",
         "filter_review_state_all": "Alle Prüfstände",
+        "export_dialog_title": "CSV-Export (Kontrakt F04)",
+        "export_dialog_scope": "Exportiert alle gefilterten Vorgänge über alle Seiten:",
+        "export_dialog_rules": (
+            "Enthält exakt 11 strukturierte Spalten mit Beträgen in ganzzahligen Cent. "
+            "Freitextnotizen, Benutzernamen und Dateinamen sind ausgeschlossen."
+        ),
+        "export_profile_de": "DE-1 herunterladen (Semikolon ;)",
+        "export_profile_en": "EN-1 herunterladen (Komma ,)",
+        "details_chart_title": "Verteilung nach Prüfgrund",
+        "details_chart_hint": (
+            "Jeder Balken filtert direkt die Vorgangsliste nach dem jeweiligen Grund."
+        ),
+        "details_col_count": "Anzahl",
+        "details_col_net": "Nettodifferenz",
+        "details_col_abs": "Summe abs. Abweichungen",
+        "details_filter_btn": "Filtern",
     },
     "en": {
         "brand_name": "FinanzWächter",
@@ -387,6 +403,22 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "login_demo_hint": "Want to explore without an account?",
         "run_switcher_label": "Run",
         "filter_review_state_all": "All review states",
+        "export_dialog_title": "CSV Export (F04 Contract)",
+        "export_dialog_scope": "Exports all filtered cases across all pages:",
+        "export_dialog_rules": (
+            "Contains exactly 11 structured columns with amounts in signed integer cents. "
+            "Free-text notes, usernames, and uploaded filenames are excluded."
+        ),
+        "export_profile_de": "Download DE-1 (semicolon ;)",
+        "export_profile_en": "Download EN-1 (comma ,)",
+        "details_chart_title": "Breakdown by reason",
+        "details_chart_hint": (
+            "Click any bar to filter the reconciliation list directly by that reason."
+        ),
+        "details_col_count": "Count",
+        "details_col_net": "Net difference",
+        "details_col_abs": "Sum of abs. differences",
+        "details_filter_btn": "Filter",
     },
 }
 

@@ -2,13 +2,15 @@
 
 from django.urls import path
 
-from . import auth_views, import_views, views
+from . import auth_views, import_views, report_views, views
 
 app_name = "web"
 
 urlpatterns = [
     # Demo synthetic routes (no login required)
     path("", views.reconciliation_overview, name="abgleich"),
+    path("ergebnis/", report_views.demo_run_details_view, name="demo_run_details"),
+    path("demo/export/", report_views.demo_export_csv_view, name="demo_export_csv"),
     path("demo/cases/<uuid:case_id>/", views.demo_case_detail, name="demo_case_detail"),
     path(
         "demo/cases/<uuid:case_id>/start-review/",
@@ -19,9 +21,19 @@ urlpatterns = [
     # Staff auth
     path("login/", auth_views.staff_login_view, name="login"),
     path("logout/", auth_views.staff_logout_view, name="logout"),
-    # Staff multi-org reconciliation & human review routes
+    # Staff multi-org reconciliation, details, export & human review routes
     path("abgleich/", views.staff_abgleich_index, name="staff_abgleich_index"),
     path("abgleich/<uuid:run_id>/", views.staff_run_overview, name="staff_run_overview"),
+    path(
+        "abgleich/<uuid:run_id>/ergebnis/",
+        report_views.staff_run_details_view,
+        name="staff_run_details",
+    ),
+    path(
+        "abgleich/<uuid:run_id>/export/",
+        report_views.staff_export_csv_view,
+        name="staff_export_csv",
+    ),
     path(
         "abgleich/<uuid:run_id>/cases/<uuid:case_id>/",
         views.staff_case_detail,

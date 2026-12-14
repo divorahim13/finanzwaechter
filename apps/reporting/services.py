@@ -12,7 +12,8 @@ from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from django.core.paginator import Page, Paginator
-from django.db.models import QuerySet
+from django.db.models import Count, QuerySet, Sum
+from django.db.models.functions import Abs
 
 from apps.imports.models import SourceRow, SourceSide
 from apps.reconciliation.models import Case, CaseMember, CaseReason, Run
@@ -226,6 +227,59 @@ def get_scoped_case_detail(
         review=review_obj,
         review_events=events,
     )
+
+
+@dataclass(frozen=True)
+class ReasonBreakdownItem:
+    reason: str
+    count: int
+    abs_delta_cents: int
+    net_delta_cents: int
+
+
+def build_run_reason_breakdown(run: Run) -> list[ReasonBreakdownItem]:
+    """Aggregate case counts and absolute/net cent deltas per FW-1 reason in 1 query."""
+    rows = (
+        Case.objects.filter(run=run, organization_id=run.organization_id)
+        .values("reason")
+        .annotate(
+            count=Count("id"),
+            abs_delta=Sum(Abs("delta_cents")),
+            net_delta=Sum("delta_cents"),
+        )
+    )
+    by_reason = {str(r["reason"]): r for r in rows}
+
+    ordered_reasons = (
+        CaseReason.AMOUNT_MISMATCH,
+        CaseReason.BANK_ONLY,
+        CaseReason.LEDGER_ONLY,
+        CaseReason.AMBIGUOUS,
+        CaseReason.DATE_MISMATCH,
+        CaseReason.MATCHED,
+    )
+    result: list[ReasonBreakdownItem] = []
+    for reason in ordered_reasons:
+        row = by_reason.get(reason)
+        if row is None:
+            result.append(
+                ReasonBreakdownItem(
+                    reason=reason,
+                    count=0,
+                    abs_delta_cents=0,
+                    net_delta_cents=0,
+                )
+            )
+        else:
+            result.append(
+                ReasonBreakdownItem(
+                    reason=reason,
+                    count=int(row["count"]),
+                    abs_delta_cents=int(row["abs_delta"] or 0),
+                    net_delta_cents=int(row["net_delta"] or 0),
+                )
+            )
+    return result
 
 
 def format_eur_cents(cents: int | None, lang: str = "de", *, signed: bool = False) -> str:
