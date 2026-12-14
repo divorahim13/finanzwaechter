@@ -14,6 +14,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nav_reconciliation": "Abgleich",
         "nav_imports": "Importe",
         "nav_run_details": "Ergebnisdetails",
+        "nav_evidence": "Nachweise",
+        "nav_api": "API",
         "nav_demo_badge": "Demo · Beispieldaten",
         "nav_milestone_note": "M2 · Lokal",
         "nav_login": "Anmelden",
@@ -214,6 +216,57 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "details_col_net": "Nettodifferenz",
         "details_col_abs": "Summe abs. Abweichungen",
         "details_filter_btn": "Filtern",
+        "api_title": "REST-API (Vertrag v1)",
+        "api_subtitle": (
+            "Dieselbe Domänenlogik wie die Webansicht. Alle Geldbeträge in ganzzahligen Cent (EUR)."
+        ),
+        "api_open_swagger": "Interaktive Dokumentation (/api/docs/)",
+        "api_step1_title": "Dokumentation öffnen",
+        "api_step1_body": (
+            "Prüfen Sie Endpunkte, Parameter und Antwortschemata direkt in der lokal "
+            "gehosteten Swagger-UI ohne externe Skripte."
+        ),
+        "api_step2_title": "Synthetischen Lauf & Liste abrufen",
+        "api_step2_body": (
+            "Rufen Sie Summen, Rechenkontrollen und die paginierte Fallliste mit denselben "
+            "Filtern wie in der Oberfläche ab."
+        ),
+        "api_step3_title": "Einzelfall mit Quellzeilen prüfen",
+        "api_step3_body": (
+            "Prüfen Sie FFM-1003 (−450 Cent) und FFM-1006 (zwei Bankzeilen, ein Hauptbuch) "
+            "inklusive Quellzeilen als JSON."
+        ),
+        "api_access_title": "Zugriffsumfang der Dokumentation",
+        "api_scope_public": (
+            "Öffentlicher Demo-Umfang: Nur lesende Beispielendpunkte und isolierte "
+            "Demo-Simulation. Interne Schreibendpunkte erfordern eine authentifizierte Stabsitzung."
+        ),
+        "api_scope_staff": (
+            "Vollständige v1-Spezifikation aktiv (authentifizierte Organisationssitzung mit "
+            "CSRF-Schutz)."
+        ),
+        "api_status_title": "HTTP-Statuscodes und Fehlervertrag",
+        "api_col_meaning": "Bedeutung",
+        "api_code_200": (
+            "Erfolgreiche Antwort (201 bei neu erstellter Vorschau, neuem Lauf oder Ereignis)."
+        ),
+        "api_code_400": (
+            "Ungültige Eingabe, ungültiger Filter/Sortierwert oder Notiz außerhalb 3–500 Zeichen."
+        ),
+        "api_code_403": (
+            "Fehlende Rolle, Vier-Augen-Regel verletzt, fehlende Sitzung oder ungültiges CSRF."
+        ),
+        "api_code_404": (
+            "Objekt existiert nicht oder liegt außerhalb des erlaubten Organisationsumfangs."
+        ),
+        "api_code_409": (
+            "Versionskonflikt bei gleichzeitiger Bearbeitung oder abweichender Idempotenz-Payload."
+        ),
+        "api_code_410": "Import-Vorschau ist nach 30 Minuten abgelaufen.",
+        "api_code_429": "Anfragelimit (Throttling) oder Demo-Sitzungslimit erreicht.",
+        "js_loading_text": "Wird geprüft …",
+        "js_network_error": "Speichern oder Laden nicht bestätigt. Status prüfen.",
+        "js_draft_confirm": "Ihre ungespeicherte Notiz geht verloren. Trotzdem wechseln?",
     },
     "en": {
         "brand_name": "FinanzWächter",
@@ -221,6 +274,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "nav_reconciliation": "Reconciliation",
         "nav_imports": "Imports",
         "nav_run_details": "Run details",
+        "nav_evidence": "Evidence",
+        "nav_api": "API",
         "nav_demo_badge": "Demo · Sample data",
         "nav_milestone_note": "M2 · Local",
         "nav_login": "Sign in",
@@ -419,6 +474,53 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "details_col_net": "Net difference",
         "details_col_abs": "Sum of abs. differences",
         "details_filter_btn": "Filter",
+        "api_title": "REST API (Contract v1)",
+        "api_subtitle": (
+            "Backed by the same domain services as the web UI. "
+            "All money amounts are signed integer cents (EUR)."
+        ),
+        "api_open_swagger": "Interactive docs (/api/docs/)",
+        "api_step1_title": "Open interactive docs",
+        "api_step1_body": (
+            "Inspect endpoints, parameters, and JSON schemas in the self-hosted Swagger UI "
+            "without external CDN scripts."
+        ),
+        "api_step2_title": "Fetch synthetic run & case list",
+        "api_step2_body": (
+            "Read control totals and the paginated case list using the exact same filter "
+            "and sort parameters as the web list."
+        ),
+        "api_step3_title": "Inspect case source rows",
+        "api_step3_body": (
+            "Verify FFM-1003 (−450 cents) and FFM-1006 (two bank rows, one ledger row) "
+            "with traceable source rows in JSON."
+        ),
+        "api_access_title": "Documentation access scope",
+        "api_scope_public": (
+            "Public demo scope: read-only synthetic examples and isolated demo simulation only. "
+            "Internal staff write endpoints require an authenticated staff session."
+        ),
+        "api_scope_staff": (
+            "Full internal v1 specification enabled (authenticated organization session with CSRF)."
+        ),
+        "api_status_title": "HTTP status codes & error contract",
+        "api_col_meaning": "Meaning",
+        "api_code_200": "Success (201 when creating a new preview, run, or review event).",
+        "api_code_400": (
+            "Invalid input, invalid filter/sort/page_size, or review note outside 3–500 chars."
+        ),
+        "api_code_403": (
+            "Missing role, four-eyes SoD violation, unauthenticated session, or invalid CSRF token."
+        ),
+        "api_code_404": "Resource does not exist or is outside the allowed organization scope.",
+        "api_code_409": (
+            "Optimistic version conflict or idempotency key reused with a different payload."
+        ),
+        "api_code_410": "Import preview expired after 30 minutes.",
+        "api_code_429": "Rate limit or demo session action quota exceeded.",
+        "js_loading_text": "Checking …",
+        "js_network_error": "Action or load unconfirmed. Check status.",
+        "js_draft_confirm": "Your unsaved note will be lost. Switch case anyway?",
     },
 }
 

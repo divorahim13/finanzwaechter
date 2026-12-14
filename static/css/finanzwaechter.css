@@ -1350,6 +1350,19 @@
   white-space: nowrap;
 }
 
+.fw-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background-color: var(--fw-selected-bg);
+  color: var(--fw-selected-text);
+  font-weight: 700;
+  font-size: 14px;
+}
+
 /* Reduced motion preference (03 & AT16) */
 @media (prefers-reduced-motion: reduce) {
   .fw-case-row,

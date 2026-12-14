@@ -1,33 +1,44 @@
-<section class="fw-card fw-detail-card" aria-labelledby="detail-heading-{{ detail.reference }}">
+<section class="fw-card fw-detail-card" data-detail-card aria-labelledby="detail-heading-{{ detail.reference }}">
   <div class="fw-detail-header">
     <div class="fw-detail-title-row">
-      <h2 id="detail-heading-{{ detail.reference }}" class="fw-detail-ref">{{ detail.reference }}</h2>
-      {% include "web/partials/reason_badge.html" with reason=detail.reason label=detail.reason_label %}
+      <h2 id="detail-heading-{{ detail.reference }}" class="fw-detail-ref" data-field="reference">{{ detail.reference }}</h2>
+      <span data-field="reason-badge-wrap">
+        {% include "web/partials/reason_badge.html" with reason=detail.reason label=detail.reason_label %}
+      </span>
       {% if detail.is_exception and detail.review_state_label %}
-        <span class="fw-review-pill fw-review-pill-{{ detail.review_state|lower }}">
+        <span class="fw-review-pill fw-review-pill-{{ detail.review_state|lower }}" data-field="review-pill">
           {{ detail.review_state_label }}{% if not is_demo_mode %} · v{{ detail.review_version }}{% endif %}
         </span>
+      {% else %}
+        <span class="fw-review-pill d-none" data-field="review-pill"></span>
       {% endif %}
     </div>
     <div class="fw-detail-tools">
       <button
         type="button"
         class="btn btn-sm fw-btn-ghost fw-copy-ref-btn"
+        data-field="copy-btn"
         data-copy-value="{{ detail.reference }}"
         data-copied-label="{{ t.detail_copied }}"
       >
         {{ t.detail_copy_ref }}
       </button>
       {% if not is_standalone %}
-        <a class="btn btn-sm fw-btn-ghost" href="{{ detail.standalone_url }}">
+        <a class="btn btn-sm fw-btn-ghost" data-field="standalone-link" href="{{ detail.standalone_url }}">
           {{ t.detail_open_standalone }}
         </a>
       {% endif %}
     </div>
   </div>
 
+  <div class="fw-error-banner mb-3 d-none" role="alert" data-field="api-error"></div>
+
   {% if detail.has_date_mismatch and detail.reason == 'AMOUNT_MISMATCH' %}
-    <div class="fw-secondary-flag">
+    <div class="fw-secondary-flag" data-field="secondary-date-flag">
+      {% include "web/partials/reason_badge.html" with reason="DATE_MISMATCH" label=t.detail_secondary_date %}
+    </div>
+  {% else %}
+    <div class="fw-secondary-flag d-none" data-field="secondary-date-flag">
       {% include "web/partials/reason_badge.html" with reason="DATE_MISMATCH" label=t.detail_secondary_date %}
     </div>
   {% endif %}
@@ -36,25 +47,25 @@
     <div class="fw-detail-diff-row">
       <span class="fw-detail-diff-label">{{ t.detail_difference }}</span>
       <div class="fw-detail-diff-values">
-        <span class="fw-detail-diff-eur fw-tabular">{{ detail.delta_display }}</span>
-        <span class="fw-detail-diff-cents fw-tabular">({{ detail.delta_cents_display }})</span>
+        <span class="fw-detail-diff-eur fw-tabular" data-field="delta-display">{{ detail.delta_display }}</span>
+        <span class="fw-detail-diff-cents fw-tabular" data-field="delta-cents-display">({{ detail.delta_cents_display }})</span>
       </div>
     </div>
-    <p class="fw-detail-explanation">{{ detail.explanation }}</p>
+    <p class="fw-detail-explanation" data-field="explanation">{{ detail.explanation }}</p>
   </div>
 
   <div class="fw-summary-totals">
     <div class="fw-summary-line">
       <span class="fw-muted-label">{{ t.detail_bank }}</span>
-      <span class="fw-tabular fw-amount-val">{{ detail.bank_total_display }}</span>
+      <span class="fw-tabular fw-amount-val" data-field="bank-total">{{ detail.bank_total_display }}</span>
     </div>
     <div class="fw-summary-line">
       <span class="fw-muted-label">{{ t.detail_ledger }}</span>
-      <span class="fw-tabular fw-amount-val">{{ detail.ledger_total_display }}</span>
+      <span class="fw-tabular fw-amount-val" data-field="ledger-total">{{ detail.ledger_total_display }}</span>
     </div>
     <div class="fw-summary-line fw-summary-line-total">
       <span>{{ t.detail_diff_formula }}</span>
-      <span class="fw-tabular fw-amount-strong">{{ detail.delta_display }}</span>
+      <span class="fw-tabular fw-amount-strong" data-field="delta-summary">{{ detail.delta_display }}</span>
     </div>
   </div>
 
@@ -63,40 +74,44 @@
 
     <div class="fw-source-group">
       <div class="fw-source-group-title">{{ t.detail_bank }}</div>
-      {% if detail.bank_rows %}
-        <ul class="fw-source-list">
-          {% for row in detail.bank_rows %}
-            <li class="fw-source-item">
-              <div class="fw-source-meta">
-                <span class="fw-source-id fw-tabular">{{ row.source_id }}</span>
-                <span class="fw-source-sub fw-tabular">{{ row.booking_date_display }} · {{ t.detail_row_label }} {{ row.line_number }}</span>
-              </div>
-              <span class="fw-source-amount fw-tabular">{{ row.amount_display }}</span>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p class="fw-source-empty">{{ t.detail_no_entry }}</p>
-      {% endif %}
+      <div data-field="bank-rows-wrap">
+        {% if detail.bank_rows %}
+          <ul class="fw-source-list">
+            {% for row in detail.bank_rows %}
+              <li class="fw-source-item">
+                <div class="fw-source-meta">
+                  <span class="fw-source-id fw-tabular">{{ row.source_id }}</span>
+                  <span class="fw-source-sub fw-tabular">{{ row.booking_date_display }} · {{ t.detail_row_label }} {{ row.line_number }}</span>
+                </div>
+                <span class="fw-source-amount fw-tabular">{{ row.amount_display }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="fw-source-empty">{{ t.detail_no_entry }}</p>
+        {% endif %}
+      </div>
     </div>
 
     <div class="fw-source-group">
       <div class="fw-source-group-title">{{ t.detail_ledger }}</div>
-      {% if detail.ledger_rows %}
-        <ul class="fw-source-list">
-          {% for row in detail.ledger_rows %}
-            <li class="fw-source-item">
-              <div class="fw-source-meta">
-                <span class="fw-source-id fw-tabular">{{ row.source_id }}</span>
-                <span class="fw-source-sub fw-tabular">{{ row.booking_date_display }} · {{ t.detail_row_label }} {{ row.line_number }}</span>
-              </div>
-              <span class="fw-source-amount fw-tabular">{{ row.amount_display }}</span>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p class="fw-source-empty">{{ t.detail_no_entry }}</p>
-      {% endif %}
+      <div data-field="ledger-rows-wrap">
+        {% if detail.ledger_rows %}
+          <ul class="fw-source-list">
+            {% for row in detail.ledger_rows %}
+              <li class="fw-source-item">
+                <div class="fw-source-meta">
+                  <span class="fw-source-id fw-tabular">{{ row.source_id }}</span>
+                  <span class="fw-source-sub fw-tabular">{{ row.booking_date_display }} · {{ t.detail_row_label }} {{ row.line_number }}</span>
+                </div>
+                <span class="fw-source-amount fw-tabular">{{ row.amount_display }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="fw-source-empty">{{ t.detail_no_entry }}</p>
+        {% endif %}
+      </div>
     </div>
   </div>
 
@@ -173,24 +188,26 @@
         <p class="fw-scope-note mt-0 pt-0 border-0">{{ t.review_no_original_change }}</p>
       {% endif %}
 
-      <div class="fw-history-block">
+      <div class="fw-history-block" data-field="history-wrap">
         <h3 class="fw-section-subtitle">{{ t.review_history_title }}</h3>
-        {% if detail.events %}
-          <ol class="fw-history-list">
-            {% for ev in detail.events %}
-              <li class="fw-history-item">
-                <div class="fw-history-top">
-                  <span class="fw-history-state">{{ ev.to_state_label }}</span>
-                  <span class="fw-history-meta fw-tabular">{{ ev.created_at_display }}</span>
-                </div>
-                <div class="fw-history-actor">{{ ev.actor_name }} ({{ ev.actor_role }})</div>
-                <p class="fw-history-note mb-0">{{ ev.note }}</p>
-              </li>
-            {% endfor %}
-          </ol>
-        {% else %}
-          <p class="fw-muted-text small mb-0">{{ t.review_history_empty }}</p>
-        {% endif %}
+        <div data-field="history-body">
+          {% if detail.events %}
+            <ol class="fw-history-list">
+              {% for ev in detail.events %}
+                <li class="fw-history-item">
+                  <div class="fw-history-top">
+                    <span class="fw-history-state">{{ ev.to_state_label }}</span>
+                    <span class="fw-history-meta fw-tabular">{{ ev.created_at_display }}</span>
+                  </div>
+                  <div class="fw-history-actor">{{ ev.actor_name }} ({{ ev.actor_role }})</div>
+                  <p class="fw-history-note mb-0">{{ ev.note }}</p>
+                </li>
+              {% endfor %}
+            </ol>
+          {% else %}
+            <p class="fw-muted-text small mb-0">{{ t.review_history_empty }}</p>
+          {% endif %}
+        </div>
       </div>
     </div>
   {% else %}

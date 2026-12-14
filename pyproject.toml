@@ -55,5 +55,5 @@ exclude = ["migrations/"]
 django_settings_module = "config.settings.test"
 
 [[tool.mypy.overrides]]
-module = ["whitenoise.*"]
+module = ["whitenoise.*", "rest_framework.*", "drf_spectacular.*"]
 ignore_missing_imports = true

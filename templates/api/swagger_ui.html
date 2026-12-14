@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}OpenAPI · {{ t.brand_name }}{% endblock %}
+
+{% block content %}
+  <div class="fw-page-header">
+    <div class="fw-page-title-group">
+      <h1 class="fw-page-h1">OpenAPI / Swagger UI (v1)</h1>
+      <p class="fw-page-meta">
+        {% if is_authenticated_staff %}
+          {{ t.api_scope_staff }}
+        {% else %}
+          {{ t.api_scope_public }}
+        {% endif %}
+      </p>
+    </div>
+    <div class="fw-page-actions">
+      <a href="/api/{% if lang == 'en' %}?lang=en{% endif %}" class="btn btn-sm fw-btn-ghost">
+        ← {{ t.nav_api }}
+      </a>
+      <a href="{{ schema_url }}" class="btn btn-sm fw-btn-ghost">OpenAPI JSON/YAML</a>
+    </div>
+  </div>
+
+  <link rel="stylesheet" href="{% static 'vendor/swagger-ui/swagger-ui.css' %}">
+  <section class="fw-card p-3">
+    <div id="fw-swagger-ui" data-schema-url="{{ schema_url }}"></div>
+  </section>
+  <script src="{% static 'vendor/swagger-ui/swagger-ui-bundle.js' %}" defer></script>
+  <script src="{% static 'js/swagger_init.js' %}" defer></script>
+{% endblock %}

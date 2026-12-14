@@ -293,6 +293,10 @@
                       <a
                         href="{{ row.select_url }}"
                         class="fw-row-link fw-row-link-desktop fw-tabular"
+                        data-case-id="{{ row.id }}"
+                        data-case-ref="{{ row.reference }}"
+                        data-api-url="/api/v1/cases/{{ row.id }}/?lang={{ lang }}"
+                        data-standalone-url="{{ row.standalone_url }}"
                         {% if row.is_selected %}aria-current="true"{% endif %}
                       >{{ row.reference }}</a>
                       <a
@@ -381,7 +385,18 @@
         </div>
       </section>
 
-      <aside class="fw-detail-pane" aria-label="Case detail">
+      <aside
+        class="fw-detail-pane"
+        id="fwDetailPane"
+        aria-label="Case detail"
+        data-lang="{{ lang }}"
+        data-loading-text="{{ t.js_loading_text }}"
+        data-network-error="{{ t.js_network_error }}"
+        data-draft-confirm="{{ t.js_draft_confirm }}"
+        data-no-entry="{{ t.detail_no_entry }}"
+        data-row-label="{{ t.detail_row_label }}"
+        data-history-empty="{{ t.review_history_empty }}"
+      >
         {% if detail %}
           {% include "web/partials/case_detail_card.html" with detail=detail is_standalone=False %}
         {% else %}

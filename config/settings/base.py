@@ -149,11 +149,23 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "EXCEPTION_HANDLER": "apps.api.exceptions.api_exception_handler",
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.AnonRateThrottle",
+        "rest_framework.throttling.UserRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "anon": "120/minute",
+        "user": "300/minute",
+    },
 }
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "FinanzWaechter API",
-    "DESCRIPTION": "Synthetic transaction reconciliation API (contract v1).",
+    "DESCRIPTION": (
+        "Synthetic transaction reconciliation API (contract v1). "
+        "All money values are signed 64-bit integer cents with explicit currency EUR."
+    ),
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
