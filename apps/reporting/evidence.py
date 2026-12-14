@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from apps.reporting.models import EvidencePriority, EvidenceStatus, SecurityEvidence
 
-CURRENT_EVIDENCE_REVISION = "m3-local"
+CURRENT_EVIDENCE_REVISION = "m4-ci-verified"
 
 BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
     {
@@ -61,14 +61,18 @@ BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
             "mutations, POST logout, and verified production settings."
         ),
         "evidence_de": (
-            "Übung / Konfigurationsprüfung (AT10, AT14): POST ohne CSRF-Token liefert 403; "
-            "manage.py check --deploy meldet 0 Warnungen. Staging-TLS folgt in M4."
+            "Übung / Konfigurationsprüfung (AT10, AT14, AT17): POST ohne CSRF-Token liefert 403; "
+            "manage.py check --deploy meldet 0 Warnungen lokal und in GitHub Actions CI "
+            "(#49376543174). Öffentliche TLS/HSTS-Prüfung (AT18) offen bis zum öffentlichen Deploy."
         ),
         "evidence_en": (
-            "Exercise / config verification (AT10, AT14): POST without CSRF token returns 403; "
-            "manage.py check --deploy reports 0 warnings. Staging TLS follows in M4."
+            "Exercise / config check (AT10, AT14, AT17): POST without CSRF returns 403; "
+            "manage.py check --deploy reports 0 warnings locally and in GitHub Actions CI "
+            "(#49376543174). Public TLS/HSTS check (AT18) remains open until public deployment."
         ),
-        "test_references": "AT10, AT14 · test_m2_02, test_m3_01, manage.py check --deploy",
+        "test_references": (
+            "AT10, AT14, AT17 · test_m2_02, test_m3_01, manage.py check --deploy (AT18 open)"
+        ),
     },
     {
         "control_id": "F03",
@@ -175,14 +179,18 @@ BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
             "throttling, and 30-action demo session quota."
         ),
         "evidence_de": (
-            "Lokal umgesetzt (AT04): 5 MiB + 1 Byte, 10.001 Zeilen, Binärdateien und Demo-Upload "
-            "blockiert. Edge-Limits (Cloudflare WAF) und Last-/Erholungstest AT19 folgen in M4."
+            "App-Schicht verifiziert (AT04, AT19): 5 MiB + 1 Byte & 10.001 Zeilen blockiert; "
+            "DRF-Throttling (429 + Retry-After + Erholung) getestet; 10.000 Zeilen/Seite Median "
+            "6,73 s / Max 6,89 s (≤ 10 s), Peak-RAM 159 MiB. Edge-WAF offen bis zum Public-Deploy."
         ),
         "evidence_en": (
-            "Implemented locally (AT04): 5 MiB + 1 byte, 10,001 rows, binary payloads, and public "
-            "uploads blocked. Edge WAF limits and sustained load recovery AT19 follow in M4."
+            "App layer verified (AT04, AT19): 5 MiB + 1 byte & 10,001 rows blocked; DRF 429 "
+            "throttling + Retry-After + recovery verified; 10,000 rows/side median 6.73 s / "
+            "worst 6.89 s (≤ 10 s), peak RAM 159 MiB. Edge WAF remains open until public deploy."
         ),
-        "test_references": "AT04 · test_m1_02, test_m2_01, test_m3_02 (AT19 open for M4)",
+        "test_references": (
+            "AT04, AT19 · test_m1_02, test_m2_01, test_m4_01_ops.py, 10k-row PG16 benchmark"
+        ),
     },
     {
         "control_id": "F07",
@@ -203,19 +211,19 @@ BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
             "minimal CI workflow permissions (contents: read)."
         ),
         "evidence_de": (
-            "Realer Befund am 15.12.2026 (M1-01): pip-audit meldete 7 bekannte Schwachstellen in "
+            "Realer Befund am 15.12.2026 (M1-01): pip-audit meldete 7 Schwachstellen in "
             "djangorestframework 3.16.1 (PYSEC-2026-3827/3828, CVE-2026-114136–114138) und "
             "pytest 8.4.2 (PYSEC-2026-1845). Aktualisiert auf DRF 3.18.3 und pytest 9.2.0; "
-            "pip-audit meldet 0 Schwachstellen, Bandit 0 Medium/High. Remote-CI folgt in M4."
+            "GitHub Actions CI (#49376543174, Ubuntu + PostgreSQL 16) grün: 0 CVEs, 0 Bandit M/H."
         ),
         "evidence_en": (
-            "Real finding on 2026-12-15 (M1-01): pip-audit reported 7 known vulnerabilities in "
+            "Real finding on 2026-12-15 (M1-01): pip-audit flagged 7 vulnerabilities in "
             "djangorestframework 3.16.1 (PYSEC-2026-3827/3828, CVE-2026-114136–114138) and "
-            "pytest 8.4.2 (PYSEC-2026-1845). Upgraded to DRF 3.18.3 and pytest 9.2.0; re-run "
-            "pip-audit reports 0 vulnerabilities and Bandit 0 Medium/High. Remote CI follows in M4."
+            "pytest 8.4.2 (PYSEC-2026-1845). Upgraded to DRF 3.18.3 and pytest 9.2.0; "
+            "GitHub Actions CI (#49376543174, Ubuntu + PostgreSQL 16) green: 0 CVEs, 0 Bandit M/H."
         ),
         "test_references": (
-            "AT17 · uv.lock, pip-audit, bandit -r apps config -ll, .github/workflows/ci.yml"
+            "AT17, AT20 · GitHub Actions CI #49376543174, uv.lock, pip-audit, bandit, pg_dump drill"
         ),
     },
     {
