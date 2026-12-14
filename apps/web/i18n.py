@@ -267,6 +267,44 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "js_loading_text": "Wird geprüft …",
         "js_network_error": "Speichern oder Laden nicht bestätigt. Status prüfen.",
         "js_draft_confirm": "Ihre ungespeicherte Notiz geht verloren. Trotzdem wechseln?",
+        "ev_title": "Nachweise & Sicherheitsregister",
+        "ev_subtitle": (
+            "Transparente Übersicht über synthetische Rechenkontrollen und 8 Sicherheitskontrollen "
+            "(F01–F08)."
+        ),
+        "ev_synthetic_title": "Synthetische Beispieldaten & Rechenintegrität (FW-1)",
+        "ev_synthetic_body": (
+            "Alle angezeigten Vorgänge stammen aus synthetischen Testdateien (Mainblick Demo · "
+            "DEMO-01). Es besteht keine Verbindung zu realen Bankkonten oder Kundendaten."
+        ),
+        "ev_register_title": "Sicherheitskontrollen F01–F08",
+        "ev_status_legend": (
+            "Statuslegende: Geplant = entworfen · Umgesetzt = implementiert · "
+            "Verifiziert = automatisiert/manuell geprüft · Behoben = realer Befund mit "
+            "Vorher-/Nachher-Nachweis."
+        ),
+        "ev_priority_CRITICAL": "Kritikal",
+        "ev_priority_HIGH": "Hoch",
+        "ev_status_PLANNED": "Geplant",
+        "ev_status_IMPLEMENTED": "Umgesetzt",
+        "ev_status_VERIFIED": "Verifiziert",
+        "ev_status_REMEDIATED": "Behoben",
+        "ev_auto_tested": "Automatisch getestet",
+        "ev_kind_exercise": "Übung / Regression",
+        "ev_kind_real": "Realer Befund",
+        "ev_refs_label": "Prüfnachweise",
+        "ev_verified_at_label": "Geprüft am",
+        "ev_manual_label": "Manuelle Prüfung",
+        "ev_yes": "Durchgeführt",
+        "ev_manual_open": "Offen",
+        "ev_f04_card_title": "Übungskarte F04 · Prüfbarer CSV-Export ohne Freitext",
+        "ev_f04_card_body": (
+            "Notizen im Freitext können Tabellenkalkulationen als Formeln beeinflussen. "
+            "Daher exportiert v1 ausschließlich 11 kontrollierte Spalten mit ganzzahligen Cent "
+            "ohne Notizen, Namen oder Dateinamen."
+        ),
+        "ev_f04_columns_label": "Erlaubte Exportspalten",
+        "session_expired_msg": "Sitzung abgelaufen. Erneut anmelden.",
     },
     "en": {
         "brand_name": "FinanzWächter",
@@ -521,6 +559,44 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "js_loading_text": "Checking …",
         "js_network_error": "Action or load unconfirmed. Check status.",
         "js_draft_confirm": "Your unsaved note will be lost. Switch case anyway?",
+        "ev_title": "Evidence & Security Register",
+        "ev_subtitle": (
+            "Transparent overview of synthetic reconciliation controls and 8 security controls "
+            "(F01–F08)."
+        ),
+        "ev_synthetic_title": "Synthetic Sample Data & Control Integrity (FW-1)",
+        "ev_synthetic_body": (
+            "All displayed cases come from synthetic test fixtures (Mainblick Demo · DEMO-01). "
+            "There is no connection to real bank accounts or customer data."
+        ),
+        "ev_register_title": "Security Controls F01–F08",
+        "ev_status_legend": (
+            "Status legend: Planned = designed · Implemented = in code · "
+            "Verified = tested against current revision · Remediated = observed finding with "
+            "before/after proof."
+        ),
+        "ev_priority_CRITICAL": "Critical",
+        "ev_priority_HIGH": "High",
+        "ev_status_PLANNED": "Planned",
+        "ev_status_IMPLEMENTED": "Implemented",
+        "ev_status_VERIFIED": "Verified",
+        "ev_status_REMEDIATED": "Remediated",
+        "ev_auto_tested": "Automated tests passed",
+        "ev_kind_exercise": "Exercise / regression",
+        "ev_kind_real": "Observed finding",
+        "ev_refs_label": "Test references",
+        "ev_verified_at_label": "Verified at",
+        "ev_manual_label": "Manual verification",
+        "ev_yes": "Completed",
+        "ev_manual_open": "Pending",
+        "ev_f04_card_title": "Exercise Card F04 · Auditable CSV Export Without Free Text",
+        "ev_f04_card_body": (
+            "Free-text notes can trigger spreadsheet formula evaluation. v1 therefore exports "
+            "strictly 11 controlled columns with signed integer cents and excludes notes, "
+            "actor names, and uploaded filenames."
+        ),
+        "ev_f04_columns_label": "Allowed export columns",
+        "session_expired_msg": "Session expired. Sign in again.",
     },
 }
 

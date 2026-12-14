@@ -19,7 +19,9 @@ from apps.accounts.services import (
 )
 from apps.demo.services import get_demo_baseline_run, get_demo_session_actions_by_case
 from apps.reconciliation.models import CaseReason, Run, RunStatus
+from apps.reporting.evidence import get_public_security_evidence
 from apps.reporting.export import (
+    F04_EXPORT_COLUMNS,
     build_export_filename,
     normalize_export_profile,
     render_f04_csv,
@@ -284,3 +286,88 @@ def staff_export_csv_view(request: HttpRequest, run_id: UUID) -> HttpResponse:
     response["Content-Disposition"] = f'attachment; filename="{filename}"'
     response["X-Content-Type-Options"] = "nosniff"
     return response
+
+
+@require_GET
+def security_evidence_view(request: HttpRequest) -> HttpResponse:
+    """Layar E (/nachweise/) — Public sanitized 8-control security register & F04 exercise card."""
+    lang = resolve_lang(request.GET.get("lang"))
+    t = TRANSLATIONS[lang]
+    is_staff = bool(
+        getattr(request.user, "is_authenticated", False)
+        and get_active_memberships(request.user).exists()
+    )
+    from_case = (request.GET.get("from_case") or "").strip().upper()[:35]
+
+    demo_run = get_demo_baseline_run()
+    records = get_public_security_evidence()
+
+    controls_vm = [
+        {
+            "control_id": rec.control_id,
+            "priority": rec.priority,
+            "priority_label": t.get(f"ev_priority_{rec.priority}", rec.priority),
+            "category": rec.category,
+            "status": rec.status,
+            "status_label": t.get(f"ev_status_{rec.status}", rec.status),
+            "automated_tested": rec.automated_tested,
+            "manual_verified": rec.manual_verified,
+            "is_exercise": rec.is_exercise,
+            "kind_label": t["ev_kind_exercise"] if rec.is_exercise else t["ev_kind_real"],
+            "title": rec.title_de if lang == "de" else rec.title_en,
+            "summary": rec.summary_de if lang == "de" else rec.summary_en,
+            "evidence": rec.evidence_de if lang == "de" else rec.evidence_en,
+            "test_references": rec.test_references,
+            "release_revision": rec.release_revision,
+            "verified_at_display": format_audit_timestamp(rec.verified_at, lang),
+        }
+        for rec in records
+    ]
+
+    back_query = {"demo": "1"}
+    if lang != "de":
+        back_query["lang"] = lang
+    if from_case:
+        back_query["case"] = from_case
+
+    run_vm = None
+    if demo_run is not None:
+        run_vm = {
+            "id": str(demo_run.id),
+            "account_code": demo_run.account.code,
+            "period_display": format_period_range(demo_run.period_start, demo_run.period_end, lang),
+            "rule_version": demo_run.rule_version,
+            "profile": demo_run.profile,
+            "bank_total_display": format_eur_cents(demo_run.bank_total_cents, lang),
+            "bank_total_cents_display": format_cents_integer(demo_run.bank_total_cents, lang),
+            "ledger_total_display": format_eur_cents(demo_run.ledger_total_cents, lang),
+            "ledger_total_cents_display": format_cents_integer(demo_run.ledger_total_cents, lang),
+            "net_delta_display": format_eur_cents(demo_run.net_delta_cents, lang, signed=True),
+            "net_delta_cents_display": format_cents_integer(
+                demo_run.net_delta_cents, lang, signed=True
+            ),
+            "abs_delta_display": format_eur_cents(demo_run.abs_delta_sum_cents, lang),
+            "abs_delta_cents_display": format_cents_integer(demo_run.abs_delta_sum_cents, lang),
+            "total_unique_rows": demo_run.bank_unique_rows + demo_run.ledger_unique_rows,
+            "processing_duration_ms": demo_run.processing_duration_ms,
+            "completed_at_display": format_audit_timestamp(demo_run.completed_at, lang),
+        }
+
+    return render(
+        request,
+        "web/nachweise.html",
+        {
+            "lang": lang,
+            "t": t,
+            "active_nav": "evidence",
+            "is_demo_mode": not is_staff,
+            "is_authenticated_staff": is_staff,
+            "run_vm": run_vm,
+            "controls": controls_vm,
+            "f04_columns": F04_EXPORT_COLUMNS,
+            "from_case": from_case,
+            "back_url": f"/?{urlencode(back_query)}",
+            "lang_de_url": "/nachweise/?lang=de" + (f"&from_case={from_case}" if from_case else ""),
+            "lang_en_url": "/nachweise/?lang=en" + (f"&from_case={from_case}" if from_case else ""),
+        },
+    )

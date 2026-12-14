@@ -71,6 +71,15 @@
             {% endif %}
             <li class="nav-item">
               <a
+                class="nav-link fw-nav-link {% if active_nav == 'evidence' %}fw-nav-link-active{% endif %}"
+                {% if active_nav == 'evidence' %}aria-current="page"{% endif %}
+                href="/nachweise/{% if detail %}?from_case={{ detail.reference }}{% if lang == 'en' %}&amp;lang=en{% endif %}{% elif lang == 'en' %}?lang=en{% endif %}"
+              >
+                {{ t.nav_evidence }}
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
                 class="nav-link fw-nav-link {% if active_nav == 'api' %}fw-nav-link-active{% endif %}"
                 {% if active_nav == 'api' %}aria-current="page"{% endif %}
                 href="/api/{% if lang == 'en' %}?lang=en{% endif %}"

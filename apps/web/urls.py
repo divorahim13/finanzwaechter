@@ -10,6 +10,7 @@ urlpatterns = [
     # Demo synthetic routes (no login required)
     path("", views.reconciliation_overview, name="abgleich"),
     path("ergebnis/", report_views.demo_run_details_view, name="demo_run_details"),
+    path("nachweise/", report_views.security_evidence_view, name="security_evidence"),
     path("demo/export/", report_views.demo_export_csv_view, name="demo_export_csv"),
     path("demo/cases/<uuid:case_id>/", views.demo_case_detail, name="demo_case_detail"),
     path(

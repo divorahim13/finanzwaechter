@@ -1363,6 +1363,71 @@
   font-size: 14px;
 }
 
+/* M3-02 Security Evidence Register (Nachweise) */
+.fw-evidence-item {
+  border: 1px solid var(--fw-border);
+  border-radius: 8px;
+  background-color: var(--fw-surface);
+  overflow: hidden;
+}
+
+.fw-evidence-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  min-height: 48px;
+  list-style: none;
+  background-color: #fafcfe;
+}
+
+.fw-evidence-summary::-webkit-details-marker {
+  display: none;
+}
+
+.fw-evidence-left {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.fw-evidence-id {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--fw-accent);
+  min-width: 34px;
+}
+
+.fw-evidence-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--fw-text);
+}
+
+.fw-evidence-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.fw-evidence-body {
+  padding: 14px 16px;
+  border-top: 1px solid var(--fw-border);
+  font-size: 14px;
+}
+
+.fw-code-chip {
+  background-color: #ebf0f5;
+  color: var(--fw-text);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
 /* Reduced motion preference (03 & AT16) */
 @media (prefers-reduced-motion: reduce) {
   .fw-case-row,
