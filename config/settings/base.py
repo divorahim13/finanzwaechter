@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import secrets
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -73,8 +74,40 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-DATABASES = {
-    "default": {
+
+def _build_database_config() -> dict[str, object]:
+    """Build PostgreSQL configuration from DATABASE_URL (Neon/Railway) or POSTGRES_* vars."""
+    db_url = os.environ.get("DATABASE_URL", "").strip()
+    if db_url:
+        parsed = urlparse(db_url)
+        query = parse_qs(parsed.query)
+        options: dict[str, str] = {}
+        sslmode = query.get("sslmode", [""])[0]
+        if sslmode:
+            options["sslmode"] = sslmode
+        channel_binding = query.get("channel_binding", [""])[0]
+        if channel_binding:
+            options["channel_binding"] = channel_binding
+        hostname = parsed.hostname or "127.0.0.1"
+        is_pooled = "-pooler" in hostname
+        cfg: dict[str, object] = {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(parsed.path.lstrip("/")),
+            "USER": unquote(parsed.username or ""),
+            "PASSWORD": unquote(parsed.password or ""),
+            "HOST": hostname,
+            "PORT": str(parsed.port or 5432),
+            "CONN_MAX_AGE": 0 if is_pooled else 60,
+            "CONN_HEALTH_CHECKS": True,
+            "ATOMIC_REQUESTS": False,
+        }
+        if is_pooled:
+            cfg["DISABLE_SERVER_SIDE_CURSORS"] = True
+        if options:
+            cfg["OPTIONS"] = options
+        return cfg
+
+    return {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": os.environ.get("POSTGRES_DB", "finanzwaechter"),
         "USER": os.environ.get("POSTGRES_USER", "fw_dev"),
@@ -86,7 +119,9 @@ DATABASES = {
         # Explicit short transaction.atomic() blocks are used after Pandas completes.
         "ATOMIC_REQUESTS": False,
     }
-}
+
+
+DATABASES = {"default": _build_database_config()}
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -139,7 +174,7 @@ FW_MAX_FILE_BYTES = 5 * 1024 * 1024
 FW_MAX_DATA_ROWS = 10_000
 FW_MAX_PERIOD_DAYS = 31
 FW_DEMO_SESSION_TTL_MINUTES = 30
-FW_APP_VERSION = os.environ.get("FW_APP_VERSION", "0.1.0-m1")
+FW_APP_VERSION = os.environ.get("FW_APP_VERSION", "1.0.0")
 
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [

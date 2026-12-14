@@ -76,3 +76,10 @@ jobs:
           DJANGO_SECRET_KEY: "ci-ephemeral-deploy-check-key-0123456789abcdef0123456789abcdef01"
           DJANGO_ALLOWED_HOSTS: "finanzwaechter.devdivo.my.id"
         run: uv run python manage.py check --deploy --fail-level WARNING
+
+      - name: Verify WhiteNoise static asset manifest build
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.production
+          DJANGO_SECRET_KEY: "ci-ephemeral-deploy-check-key-0123456789abcdef0123456789abcdef01"
+          DJANGO_ALLOWED_HOSTS: "finanzwaechter.devdivo.my.id"
+        run: uv run python manage.py collectstatic --noinput --clear

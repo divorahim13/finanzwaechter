@@ -2,11 +2,14 @@
 
 from django.urls import path
 
-from . import auth_views, import_views, report_views, views
+from . import auth_views, import_views, ops_views, report_views, views
 
 app_name = "web"
 
 urlpatterns = [
+    # Operational liveness & readiness probes
+    path("healthz/", ops_views.healthz_view, name="healthz"),
+    path("readyz/", ops_views.readyz_view, name="readyz"),
     # Demo synthetic routes (no login required)
     path("", views.reconciliation_overview, name="abgleich"),
     path("ergebnis/", report_views.demo_run_details_view, name="demo_run_details"),
