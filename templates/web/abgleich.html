@@ -16,7 +16,60 @@
           {{ run_vm.account_code }} · {{ run_vm.period_display }} · {{ run_vm.currency }}
         </p>
       </div>
-      <span class="fw-mobile-demo-tag d-md-none">{{ t.nav_demo_badge }}</span>
+
+      <div class="fw-page-actions">
+        {% if is_demo_mode %}
+          <span class="fw-mobile-demo-tag d-md-none">{{ t.nav_demo_badge }}</span>
+          {% if has_demo_actions %}
+            <form
+              method="post"
+              action="/demo/reset/"
+              class="d-inline"
+              data-confirm-title="{{ t.demo_reset_btn }}"
+              data-confirm-body="{{ t.demo_reset_confirm }}"
+            >
+              {% csrf_token %}
+              <input type="hidden" name="lang" value="{{ lang }}">
+              <button type="submit" class="btn btn-sm fw-btn-ghost">{{ t.demo_reset_btn }}</button>
+            </form>
+          {% endif %}
+        {% endif %}
+
+        {% if staff_runs|length > 1 %}
+          <div class="dropdown d-inline-block">
+            <button
+              class="btn btn-sm fw-btn-ghost dropdown-toggle"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              {{ t.run_switcher_label }}
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              {% for sr in staff_runs %}
+                <li>
+                  <a class="dropdown-item {% if sr.is_current %}active{% endif %}" href="{{ sr.url }}">
+                    {{ sr.label }}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        {% if can_export and export_ready %}
+          <a href="{{ export_de_url }}" class="btn btn-sm fw-btn-ghost">{{ t.btn_export_csv }}</a>
+        {% endif %}
+
+        {% if can_import or is_demo_mode %}
+          <a
+            href="/importe/{% if is_demo_mode %}?demo=1{% if lang == 'en' %}&amp;lang=en{% endif %}{% elif lang == 'en' %}?lang=en{% endif %}"
+            class="btn btn-sm fw-btn-primary"
+          >
+            {{ t.btn_new_reconciliation }}
+          </a>
+        {% endif %}
+      </div>
     </div>
 
     <section class="fw-card fw-kpi-card" aria-label="{{ t.page_title }} KPIs">
@@ -29,7 +82,12 @@
         </div>
         <div class="fw-kpi-item">
           <div class="fw-kpi-label">{{ t.kpi_review }}</div>
-          <div class="fw-kpi-value fw-tabular">{{ run_vm.exception_cases }}</div>
+          <div class="fw-kpi-value-row">
+            <span class="fw-kpi-value fw-tabular">{{ run_vm.open_review_cases }}</span>
+            {% if closed_count > 0 %}
+              <span class="fw-closed-pill fw-tabular">{{ t.review_closed_separate }}: {{ closed_count }}</span>
+            {% endif %}
+          </div>
         </div>
         <div class="fw-kpi-item">
           <div class="fw-kpi-label">{{ t.kpi_net_delta }}</div>
@@ -116,8 +174,8 @@
             </a>
           </div>
 
-          <form method="get" action="/" class="fw-filter-form" id="fwFilterForm">
-            <input type="hidden" name="demo" value="1">
+          <form method="get" action="{{ base_list_path }}" class="fw-filter-form" id="fwFilterForm">
+            {% if is_demo_mode %}<input type="hidden" name="demo" value="1">{% endif %}
             {% if lang != 'de' %}<input type="hidden" name="lang" value="{{ lang }}">{% endif %}
             {% if params.tab != 'review' %}<input type="hidden" name="tab" value="{{ params.tab }}">{% endif %}
             {% if params.page_size != 25 %}<input type="hidden" name="page_size" value="{{ params.page_size }}">{% endif %}
@@ -138,6 +196,25 @@
                 {% endfor %}
               </select>
             </div>
+
+            {% if not is_demo_mode %}
+              <div class="fw-filter-field">
+                <label class="visually-hidden" for="fwReviewStateSelect">{{ t.filter_review_state_all }}</label>
+                <select
+                  id="fwReviewStateSelect"
+                  name="review_state"
+                  class="form-select form-select-sm fw-select"
+                  aria-label="{{ t.filter_review_state_all }}"
+                >
+                  <option value="">{{ t.filter_review_state_all }}</option>
+                  {% for opt in review_state_options %}
+                    <option value="{{ opt.value }}" {% if opt.selected %}selected{% endif %}>
+                      {{ opt.label }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+            {% endif %}
 
             <div class="fw-filter-field">
               <label class="visually-hidden" for="fwSortSelect">{{ t.sort_label }}</label>
@@ -179,7 +256,6 @@
         </div>
 
         {% if rows %}
-          <!-- Desktop & Tablet semantic table (>= 768px) -->
           <div class="table-responsive fw-table-wrap">
             <table class="table fw-table mb-0">
               <thead>
@@ -210,6 +286,11 @@
                     <td>
                       <div class="fw-status-cell">
                         {% include "web/partials/reason_badge.html" with reason=row.reason label=row.reason_label %}
+                        {% if row.is_exception and row.review_state and row.review_state != 'OPEN' %}
+                          <span class="fw-review-pill fw-review-pill-{{ row.review_state|lower }}">
+                            {{ row.review_state_label }}
+                          </span>
+                        {% endif %}
                         {% if row.has_date_mismatch and row.reason == 'AMOUNT_MISMATCH' %}
                           <span class="fw-secondary-dot" title="{{ t.detail_secondary_date }}">+ {{ t.reason_DATE_MISMATCH }}</span>
                         {% endif %}
@@ -222,7 +303,6 @@
             </table>
           </div>
 
-          <!-- Mobile card list (< 768px) -->
           <ul class="fw-mobile-list">
             {% for row in rows %}
               <li class="fw-mobile-item">
@@ -237,6 +317,11 @@
                   </div>
                   <div class="fw-mobile-bottom">
                     {% include "web/partials/reason_badge.html" with reason=row.reason label=row.reason_label %}
+                    {% if row.is_exception and row.review_state and row.review_state != 'OPEN' %}
+                      <span class="fw-review-pill fw-review-pill-{{ row.review_state|lower }}">
+                        {{ row.review_state_label }}
+                      </span>
+                    {% endif %}
                   </div>
                 </a>
               </li>

@@ -151,6 +151,53 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "staff_forbidden_body": (
             "Für diesen internen Bereich ist eine aktive Organisationsmitgliedschaft erforderlich."
         ),
+        "review_state_OPEN": "Offen",
+        "review_state_IN_REVIEW": "In Prüfung",
+        "review_state_CLOSED": "Abgeschlossen",
+        "review_note_label": "Notiz / Begründung (3–500 Zeichen)",
+        "review_note_placeholder_1003": "Betrag im Hauptbuch prüfen.",
+        "review_note_placeholder_1006": "Belege für beide Buchungen anfordern.",
+        "review_note_placeholder_default": "Grund oder nächsten Prüfschritt dokumentieren.",
+        "review_start_btn": "Prüfung starten",
+        "review_close_btn": "Prüfung abschließen",
+        "review_reopen_btn": "Erneut öffnen",
+        "review_started_msg": "Prüfung gestartet. Originaldaten unverändert.",
+        "review_closed_msg": "Prüfung abgeschlossen. Originaldaten unverändert.",
+        "review_reopened_msg": "Prüfung erneut geöffnet. Originaldaten unverändert.",
+        "review_version_conflict": "Der Fall wurde geändert. Aktuelle Version laden.",
+        "review_reload_latest": "Aktuelle Version laden",
+        "review_note_invalid": "Bitte eine Begründung zwischen 3 und 500 Zeichen eingeben.",
+        "review_sod_notice": (
+            "Vier-Augen-Prinzip: Eine andere Person mit Prüfer-Rolle schließt diesen Fall ab."
+        ),
+        "review_history_title": "Prüfverlauf",
+        "review_history_empty": "Noch keine Prüfaktionen erfasst.",
+        "review_closed_separate": "Abgeschlossen",
+        "review_no_original_change": "Keine Änderung der Originaldaten.",
+        "demo_sim_badge": "Simulation in dieser Sitzung",
+        "demo_reset_btn": "Demo zurücksetzen",
+        "demo_reset_confirm": "Möchten Sie Ihre Simulationsnotizen in dieser Sitzung zurücksetzen?",
+        "demo_reset_done": "Demo-Sitzung zurückgesetzt.",
+        "confirm_close_title": "Prüfung abschließen",
+        "confirm_close_body": (
+            "Die Abschlussbegründung wird dauerhaft protokolliert. "
+            "Die ursprünglichen Buchungszahlen bleiben unverändert."
+        ),
+        "confirm_reopen_title": "Prüfung erneut öffnen",
+        "confirm_reopen_body": (
+            "Der Fall kehrt mit Ihrer Begründung in die aktive Prüfliste zurück."
+        ),
+        "confirm_cancel": "Abbrechen",
+        "confirm_proceed": "Bestätigen",
+        "login_title": "Interne Anmeldung",
+        "login_subtitle": "Melden Sie sich mit einem Organisationskonto (Analyst, Prüfer) an.",
+        "login_username": "Benutzername",
+        "login_password": "Passwort",
+        "login_submit": "Anmelden",
+        "login_error": "Benutzername oder Passwort ungültig.",
+        "login_demo_hint": "Kein Konto nötig für die Demo?",
+        "run_switcher_label": "Prüflauf",
+        "filter_review_state_all": "Alle Prüfstände",
     },
     "en": {
         "brand_name": "FinanzWächter",
@@ -293,6 +340,53 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "staff_forbidden_body": (
             "An active organization membership is required for this internal area."
         ),
+        "review_state_OPEN": "Open",
+        "review_state_IN_REVIEW": "In review",
+        "review_state_CLOSED": "Closed",
+        "review_note_label": "Note / reason (3–500 characters)",
+        "review_note_placeholder_1003": "Check ledger booking amount.",
+        "review_note_placeholder_1006": "Request supporting receipts for both bank entries.",
+        "review_note_placeholder_default": "Document the reason or next verification step.",
+        "review_start_btn": "Start review",
+        "review_close_btn": "Close review",
+        "review_reopen_btn": "Reopen review",
+        "review_started_msg": "Review started. Source data unchanged.",
+        "review_closed_msg": "Review closed. Source data unchanged.",
+        "review_reopened_msg": "Review reopened. Source data unchanged.",
+        "review_version_conflict": "This case has changed. Load the latest version.",
+        "review_reload_latest": "Load latest version",
+        "review_note_invalid": "Please enter a note between 3 and 500 characters.",
+        "review_sod_notice": (
+            "Four-eyes rule: a different user with the Reviewer role must close this case."
+        ),
+        "review_history_title": "Review history",
+        "review_history_empty": "No review actions recorded yet.",
+        "review_closed_separate": "Closed",
+        "review_no_original_change": "Source data remains unchanged.",
+        "demo_sim_badge": "Simulated in this session",
+        "demo_reset_btn": "Reset demo",
+        "demo_reset_confirm": "Reset your simulated review notes in this browser session?",
+        "demo_reset_done": "Demo session reset.",
+        "confirm_close_title": "Close review",
+        "confirm_close_body": (
+            "Your closing reason is appended permanently to the audit log. "
+            "Original transaction figures remain unchanged."
+        ),
+        "confirm_reopen_title": "Reopen review",
+        "confirm_reopen_body": (
+            "This case returns to the active review queue with your new reason."
+        ),
+        "confirm_cancel": "Cancel",
+        "confirm_proceed": "Confirm",
+        "login_title": "Staff sign in",
+        "login_subtitle": "Sign in with an organization account (Analyst, Reviewer).",
+        "login_username": "Username",
+        "login_password": "Password",
+        "login_submit": "Sign in",
+        "login_error": "Invalid username or password.",
+        "login_demo_hint": "Want to explore without an account?",
+        "run_switcher_label": "Run",
+        "filter_review_state_all": "All review states",
     },
 }
 

@@ -13,7 +13,10 @@
   <header class="fw-header">
     <nav class="navbar navbar-expand-md fw-navbar" aria-label="{{ t.brand_name }}">
       <div class="container-fluid fw-container">
-        <a class="navbar-brand fw-brand" href="/?demo=1{% if lang == 'en' %}&amp;lang=en{% endif %}">
+        <a
+          class="navbar-brand fw-brand"
+          href="{% if is_authenticated_staff %}/abgleich/{% else %}/?demo=1{% endif %}{% if lang == 'en' %}{% if is_authenticated_staff %}?lang=en{% else %}&amp;lang=en{% endif %}{% endif %}"
+        >
           <svg class="fw-brand-mark" width="28" height="22" viewBox="0 0 28 22" fill="none" aria-hidden="true">
             <rect x="6" y="3" width="20" height="5" rx="2.5" fill="#2EC4B6"/>
             <rect x="2" y="13" width="16" height="5" rx="2.5" fill="#7BE3D9"/>
@@ -39,13 +42,33 @@
           <ul class="navbar-nav me-auto mb-2 mb-md-0 fw-nav-links">
             <li class="nav-item">
               <a
-                class="nav-link fw-nav-link fw-nav-link-active"
-                aria-current="page"
-                href="/?demo=1{% if lang == 'en' %}&amp;lang=en{% endif %}"
+                class="nav-link fw-nav-link {% if active_nav == 'reconciliation' or not active_nav %}fw-nav-link-active{% endif %}"
+                {% if active_nav == 'reconciliation' or not active_nav %}aria-current="page"{% endif %}
+                href="{% if is_authenticated_staff %}/abgleich/{% else %}/?demo=1{% endif %}{% if lang == 'en' %}{% if is_authenticated_staff %}?lang=en{% else %}&amp;lang=en{% endif %}{% endif %}"
               >
                 {{ t.nav_reconciliation }}
               </a>
             </li>
+            <li class="nav-item">
+              <a
+                class="nav-link fw-nav-link {% if active_nav == 'imports' %}fw-nav-link-active{% endif %}"
+                {% if active_nav == 'imports' %}aria-current="page"{% endif %}
+                href="/importe/{% if is_demo_mode %}?demo=1{% if lang == 'en' %}&amp;lang=en{% endif %}{% elif lang == 'en' %}?lang=en{% endif %}"
+              >
+                {{ t.nav_imports }}
+              </a>
+            </li>
+            {% if run_details_url %}
+              <li class="nav-item">
+                <a
+                  class="nav-link fw-nav-link {% if active_nav == 'run_details' %}fw-nav-link-active{% endif %}"
+                  {% if active_nav == 'run_details' %}aria-current="page"{% endif %}
+                  href="{{ run_details_url }}"
+                >
+                  {{ t.nav_run_details }}
+                </a>
+              </li>
+            {% endif %}
           </ul>
 
           <div class="fw-nav-meta">
@@ -65,8 +88,20 @@
               >EN</a>
             </div>
             <span class="fw-nav-divider" aria-hidden="true"></span>
-            <span class="fw-demo-pill">{{ t.nav_demo_badge }}</span>
-            <span class="fw-m1-pill">{{ t.nav_milestone_note }}</span>
+            {% if is_authenticated_staff %}
+              <span class="fw-demo-pill">{{ request.user.get_username }} · {{ t.nav_staff_badge }}</span>
+              <form method="post" action="/logout/" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="lang" value="{{ lang }}">
+                <button type="submit" class="btn btn-sm fw-nav-logout">{{ t.nav_logout }}</button>
+              </form>
+            {% else %}
+              <span class="fw-demo-pill">{{ t.nav_demo_badge }}</span>
+              <a
+                href="/login/{% if lang == 'en' %}?lang=en{% endif %}"
+                class="fw-nav-login-link"
+              >{{ t.nav_login }}</a>
+            {% endif %}
           </div>
         </div>
       </div>
@@ -75,18 +110,48 @@
 
   <main id="main-content" class="fw-main" tabindex="-1">
     <div class="container-fluid fw-container">
+      {% if messages %}
+        <div class="fw-messages" role="status" aria-live="polite">
+          {% for message in messages %}
+            <div class="fw-success-banner mb-3">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
       {% block content %}{% endblock %}
     </div>
   </main>
 
   <footer class="fw-footer">
     <div class="container-fluid fw-container fw-footer-inner">
-      <span>{{ t.footer_synthetic_notice }}</span>
+      <span>
+        {% if is_authenticated_staff and run_vm %}
+          {{ run_vm.organization_name }} · {{ run_vm.account_code }}
+        {% else %}
+          {{ t.footer_synthetic_notice }}
+        {% endif %}
+      </span>
       {% if run_vm %}
         <span class="fw-tabular">{{ run_vm.rule_version }} · {{ run_vm.profile }} · {{ run_vm.completed_at_display }}</span>
       {% endif %}
     </div>
   </footer>
+
+  <!-- Progressive confirmation modal (Esc cancels & restores focus; standard forms work without JS) -->
+  <div class="modal fade" id="fwConfirmModal" tabindex="-1" aria-labelledby="fwConfirmModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5 fw-bold" id="fwConfirmModalTitle">{{ t.confirm_proceed }}</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ t.confirm_cancel }}"></button>
+        </div>
+        <div class="modal-body" id="fwConfirmModalBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm fw-btn-ghost" data-bs-dismiss="modal">{{ t.confirm_cancel }}</button>
+          <button type="button" class="btn btn-sm fw-btn-primary" id="fwConfirmModalProceed">{{ t.confirm_proceed }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="fw-live-region" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
   <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}" defer></script>

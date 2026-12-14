@@ -16,12 +16,14 @@ from django.db.models import QuerySet
 
 from apps.imports.models import SourceRow, SourceSide
 from apps.reconciliation.models import Case, CaseMember, CaseReason, Run
+from apps.reviews.models import Review, ReviewEvent, ReviewState
 
 BERLIN_TZ = ZoneInfo("Europe/Berlin")
 
 ALLOWED_TABS: frozenset[str] = frozenset({"review", "all"})
 ALLOWED_PAGE_SIZES: tuple[int, ...] = (25, 50, 100)
 ALLOWED_REASONS: frozenset[str] = frozenset(CaseReason.values)
+ALLOWED_REVIEW_STATES: frozenset[str] = frozenset(ReviewState.values)
 
 # Whitelisted sort keys; "reference" is always appended as the deterministic tie-breaker.
 ALLOWED_SORT_FIELDS: dict[str, tuple[str, ...]] = {
@@ -38,6 +40,7 @@ ALLOWED_SORT_FIELDS: dict[str, tuple[str, ...]] = {
 class CaseListParams:
     tab: str = "review"
     reason: str = ""
+    review_state: str = ""
     q: str = ""
     sort: str = "reference"
     page: int = 1
@@ -52,6 +55,8 @@ class CaseListResult:
     filtered_count: int
     total_count: int
     review_count: int
+    open_review_count: int
+    closed_count: int
     matched_count: int
 
 
@@ -61,12 +66,15 @@ class CaseDetailResult:
     case: Case
     bank_rows: tuple[SourceRow, ...]
     ledger_rows: tuple[SourceRow, ...]
+    review: Review | None
+    review_events: tuple[ReviewEvent, ...]
 
 
 def normalize_case_list_params(
     *,
     tab: str | None = None,
     reason: str | None = None,
+    review_state: str | None = None,
     q: str | None = None,
     sort: str | None = None,
     page: str | int | None = None,
@@ -75,8 +83,9 @@ def normalize_case_list_params(
     """Validate and normalize query parameters against strict allowlists."""
     clean_tab = tab if tab in ALLOWED_TABS else "review"
     clean_reason = reason if reason in ALLOWED_REASONS else ""
-    # Selecting MATCHED explicitly switches to "all" tab so the filter is never contradictory.
-    if clean_reason == CaseReason.MATCHED:
+    clean_review_state = review_state if review_state in ALLOWED_REVIEW_STATES else ""
+    # Selecting MATCHED or CLOSED switches to "all" tab so the filter is never contradictory.
+    if clean_reason == CaseReason.MATCHED or clean_review_state == ReviewState.CLOSED:
         clean_tab = "all"
     clean_q = (q or "").strip()[:35]
     clean_sort = sort if sort in ALLOWED_SORT_FIELDS else "reference"
@@ -96,6 +105,7 @@ def normalize_case_list_params(
     return CaseListParams(
         tab=clean_tab,
         reason=clean_reason,
+        review_state=clean_review_state,
         q=clean_q,
         sort=clean_sort,
         page=parsed_page,
@@ -103,29 +113,45 @@ def normalize_case_list_params(
     )
 
 
+def build_filtered_cases_queryset(run: Run, params: CaseListParams) -> QuerySet[Case]:
+    """Build the single shared filtered & sorted Case QuerySet used by web, export, and API."""
+    qs: QuerySet[Case] = Case.objects.filter(
+        run=run,
+        organization_id=run.organization_id,
+    ).select_related("review")
+
+    if params.tab == "review":
+        qs = qs.filter(is_exception=True)
+        if not run.organization.is_demo:
+            qs = qs.exclude(review__state=ReviewState.CLOSED)
+    if params.reason:
+        qs = qs.filter(reason=params.reason)
+    if params.review_state and not run.organization.is_demo:
+        qs = qs.filter(is_exception=True, review__state=params.review_state)
+    if params.q:
+        qs = qs.filter(reference__icontains=params.q)
+
+    order_fields = ALLOWED_SORT_FIELDS[params.sort]
+    return qs.order_by(*order_fields)
+
+
 def list_run_cases(run: Run, params: CaseListParams) -> CaseListResult:
     """Query filtered, sorted, paginated cases strictly scoped to run and organization.
 
     Does NOT load source rows in list view so query count stays constant across 25/100 rows.
     """
-    base_qs: QuerySet[Case] = Case.objects.filter(
-        run=run,
-        organization_id=run.organization_id,
-    )
-
-    qs = base_qs
-    if params.tab == "review":
-        qs = qs.filter(is_exception=True)
-    if params.reason:
-        qs = qs.filter(reason=params.reason)
-    if params.q:
-        qs = qs.filter(reference__icontains=params.q)
-
-    order_fields = ALLOWED_SORT_FIELDS[params.sort]
-    qs = qs.order_by(*order_fields)
-
+    qs = build_filtered_cases_queryset(run, params)
     paginator = Paginator(qs, params.page_size)
     page_obj = paginator.get_page(params.page)
+
+    closed_count = 0
+    if not run.organization.is_demo:
+        closed_count = Review.objects.filter(
+            case__run=run,
+            organization_id=run.organization_id,
+            state=ReviewState.CLOSED,
+        ).count()
+    open_review_count = max(0, run.exception_cases - closed_count)
 
     return CaseListResult(
         run=run,
@@ -134,6 +160,8 @@ def list_run_cases(run: Run, params: CaseListParams) -> CaseListResult:
         filtered_count=paginator.count,
         total_count=run.total_cases,
         review_count=run.exception_cases,
+        open_review_count=open_review_count,
+        closed_count=closed_count,
         matched_count=run.matched_cases,
     )
 
@@ -144,8 +172,11 @@ def get_scoped_case_detail(
     case_id: UUID | None = None,
     reference: str | None = None,
 ) -> CaseDetailResult | None:
-    """Load one case and its traceable Bank & Hauptbuch source rows in 2 bounded queries."""
-    qs = Case.objects.filter(run=run, organization_id=run.organization_id)
+    """Load one case, its Bank & Hauptbuch source rows, and staff review audit trail."""
+    qs = Case.objects.filter(
+        run=run,
+        organization_id=run.organization_id,
+    ).select_related("review", "review__opened_by", "organization")
     case: Case | None = None
     if case_id is not None:
         case = qs.filter(id=case_id).first()
@@ -171,11 +202,29 @@ def get_scoped_case_detail(
         else:
             ledger_rows.append(member.source_row)
 
+    review_obj: Review | None = None
+    events: tuple[ReviewEvent, ...] = ()
+    if not run.organization.is_demo:
+        try:
+            review_obj = case.review
+        except Review.DoesNotExist:
+            review_obj = None
+        events = tuple(
+            ReviewEvent.objects.filter(
+                case=case,
+                organization_id=run.organization_id,
+            )
+            .select_related("actor")
+            .order_by("version")
+        )
+
     return CaseDetailResult(
         run=run,
         case=case,
         bank_rows=tuple(bank_rows),
         ledger_rows=tuple(ledger_rows),
+        review=review_obj,
+        review_events=events,
     )
 
 

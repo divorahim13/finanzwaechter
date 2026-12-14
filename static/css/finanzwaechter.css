@@ -1040,6 +1040,205 @@
   gap: 8px;
 }
 
+/* M2 additions: auth controls, banners, review workflow, history, login */
+.fw-nav-login-link {
+  color: #d9f3ef;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid rgba(123, 227, 217, 0.45);
+  border-radius: 6px;
+  padding: 5px 10px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.fw-nav-login-link:hover,
+.fw-nav-login-link:focus {
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.fw-nav-logout {
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 4px 10px;
+}
+
+.fw-nav-logout:hover,
+.fw-nav-logout:focus {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.fw-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fw-kpi-value-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.fw-closed-pill {
+  font-size: 13px;
+  font-weight: 600;
+  background-color: #ebf0f5;
+  color: var(--fw-text);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.fw-success-banner {
+  background-color: var(--fw-selected-bg);
+  color: var(--fw-selected-text);
+  border: 1px solid var(--fw-accent);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fw-warn-banner {
+  background-color: var(--fw-warn-bg);
+  color: var(--fw-warn-text);
+  border: 1px solid #e6c07b;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+
+.fw-error-banner {
+  background-color: var(--fw-error-bg);
+  color: var(--fw-error-text);
+  border: 1px solid #e4a3ae;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+
+.fw-error-chip {
+  background-color: #ffffff;
+  color: var(--fw-error-text);
+  border: 1px solid #e4a3ae;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fw-review-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fw-review-pill-open {
+  background-color: #ebf0f5;
+  color: var(--fw-text-muted);
+}
+
+.fw-review-pill-in_review {
+  background-color: #e3f4ef;
+  color: var(--fw-selected-text);
+}
+
+.fw-review-pill-closed {
+  background-color: #dce4ec;
+  color: var(--fw-text);
+}
+
+.fw-review-box {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--fw-border);
+}
+
+.fw-note-input {
+  border-color: var(--fw-border-strong);
+  color: var(--fw-text);
+  font-size: 14px;
+  resize: vertical;
+}
+
+.fw-note-caption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--fw-text-muted);
+}
+
+.fw-history-block {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--fw-border);
+}
+
+.fw-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fw-history-item {
+  background-color: #fafcfe;
+  border: 1px solid var(--fw-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.fw-history-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.fw-history-state {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--fw-text);
+}
+
+.fw-history-meta {
+  font-size: 12px;
+  color: var(--fw-text-muted);
+}
+
+.fw-history-actor {
+  font-size: 12px;
+  color: var(--fw-text-muted);
+  margin-bottom: 4px;
+}
+
+.fw-history-note {
+  font-size: 14px;
+  color: var(--fw-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.fw-login-wrap {
+  max-width: 440px;
+  margin: 24px auto;
+}
+
 /* Reduced motion preference (03 & AT16) */
 @media (prefers-reduced-motion: reduce) {
   .fw-case-row,

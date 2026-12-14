@@ -26,11 +26,18 @@
     }
 
     const reasonSelect = document.getElementById("fwReasonSelect");
+    const reviewStateSelect = document.getElementById("fwReviewStateSelect");
     const sortSelect = document.getElementById("fwSortSelect");
     const searchInput = document.getElementById("fwSearchInput");
 
     if (reasonSelect) {
       reasonSelect.addEventListener("change", function () {
+        form.submit();
+      });
+    }
+
+    if (reviewStateSelect) {
+      reviewStateSelect.addEventListener("change", function () {
         form.submit();
       });
     }
@@ -106,9 +113,59 @@
     }
   }
 
+  function setupConfirmationModals() {
+    const modalEl = document.getElementById("fwConfirmModal");
+    if (!modalEl || typeof window.bootstrap === "undefined" || !window.bootstrap.Modal) {
+      return;
+    }
+    const titleEl = document.getElementById("fwConfirmModalTitle");
+    const bodyEl = document.getElementById("fwConfirmModalBody");
+    const proceedBtn = document.getElementById("fwConfirmModalProceed");
+    if (!titleEl || !bodyEl || !proceedBtn) {
+      return;
+    }
+
+    const modal = new window.bootstrap.Modal(modalEl);
+    let pendingForm = null;
+    let triggerEl = null;
+
+    document.querySelectorAll("form[data-confirm-body]").forEach(function (form) {
+      form.addEventListener("submit", function (event) {
+        if (form.getAttribute("data-confirmed") === "1") {
+          return;
+        }
+        event.preventDefault();
+        pendingForm = form;
+        triggerEl = document.activeElement;
+        titleEl.textContent = form.getAttribute("data-confirm-title") || "";
+        bodyEl.textContent = form.getAttribute("data-confirm-body") || "";
+        modal.show();
+      });
+    });
+
+    proceedBtn.addEventListener("click", function () {
+      if (!pendingForm) {
+        return;
+      }
+      const targetForm = pendingForm;
+      pendingForm = null;
+      targetForm.setAttribute("data-confirmed", "1");
+      modal.hide();
+      targetForm.submit();
+    });
+
+    modalEl.addEventListener("hidden.bs.modal", function () {
+      if (triggerEl && typeof triggerEl.focus === "function") {
+        triggerEl.focus();
+      }
+      triggerEl = null;
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     setupFilterEnhancements();
     setupCopyReferenceButtons();
     restoreFocusAfterBackNavigation();
+    setupConfirmationModals();
   });
 })();
