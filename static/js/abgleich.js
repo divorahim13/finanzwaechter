@@ -125,7 +125,7 @@
       return;
     }
 
-    const modal = new window.bootstrap.Modal(modalEl);
+    const modal = new window.bootstrap.Modal(modalEl, { keyboard: true });
     let pendingForm = null;
     let triggerEl = null;
 
@@ -141,6 +141,13 @@
         bodyEl.textContent = form.getAttribute("data-confirm-body") || "";
         modal.show();
       });
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && modalEl.classList.contains("show")) {
+        pendingForm = null;
+        modal.hide();
+      }
     });
 
     proceedBtn.addEventListener("click", function () {
