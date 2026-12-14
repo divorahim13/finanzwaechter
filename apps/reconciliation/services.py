@@ -164,7 +164,9 @@ def execute_and_persist_reconciliation(
                             currency=str(cur),
                         )
                     )
-            created_source_rows = SourceRow.objects.bulk_create(source_rows_to_create)
+            created_source_rows = SourceRow.objects.bulk_create(
+                source_rows_to_create, batch_size=2000
+            )
 
             dup_records = [
                 DuplicateRowRecord(
@@ -177,7 +179,7 @@ def execute_and_persist_reconciliation(
                 for dup in (*validation.bank.duplicates, *validation.ledger.duplicates)
             ]
             if dup_records:
-                DuplicateRowRecord.objects.bulk_create(dup_records)
+                DuplicateRowRecord.objects.bulk_create(dup_records, batch_size=2000)
 
             if is_demo_baseline:
                 Run.objects.filter(
@@ -237,7 +239,7 @@ def execute_and_persist_reconciliation(
                 )
                 for c in engine_output.cases
             ]
-            created_cases = Case.objects.bulk_create(cases_to_create)
+            created_cases = Case.objects.bulk_create(cases_to_create, batch_size=2000)
 
             src_lookup: dict[tuple[str, str], SourceRow] = {
                 (sr.side, sr.source_id): sr for sr in created_source_rows
@@ -265,7 +267,7 @@ def execute_and_persist_reconciliation(
                             organization=organization,
                         )
                     )
-            CaseMember.objects.bulk_create(members_to_create)
+            CaseMember.objects.bulk_create(members_to_create, batch_size=2000)
 
             reviews_to_create = [
                 Review(
@@ -278,7 +280,7 @@ def execute_and_persist_reconciliation(
                 if case_obj.is_exception
             ]
             if reviews_to_create:
-                Review.objects.bulk_create(reviews_to_create)
+                Review.objects.bulk_create(reviews_to_create, batch_size=2000)
 
             expected_members = engine_output.bank_unique_rows + engine_output.ledger_unique_rows
             if len(members_to_create) != expected_members:

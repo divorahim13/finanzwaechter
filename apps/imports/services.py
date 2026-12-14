@@ -150,7 +150,7 @@ def create_import_preview(
                         currency=str(cur),
                     )
                 )
-        SourceRow.objects.bulk_create(source_rows)
+        SourceRow.objects.bulk_create(source_rows, batch_size=2000)
 
         dup_records = [
             DuplicateRowRecord(
@@ -163,7 +163,7 @@ def create_import_preview(
             for dup in (*validation.bank.duplicates, *validation.ledger.duplicates)
         ]
         if dup_records:
-            DuplicateRowRecord.objects.bulk_create(dup_records)
+            DuplicateRowRecord.objects.bulk_create(dup_records, batch_size=2000)
 
     return PreviewCreationOutcome(import_pair=import_pair, validation=validation)
 
@@ -186,7 +186,9 @@ def get_scoped_import_preview(*, user: Any, import_pair_id: UUID) -> ImportPair 
     return pair
 
 
-def _build_dataframe_from_source_rows(rows: list[SourceRow]) -> pd.DataFrame:
+def _build_dataframe_from_row_tuples(
+    rows: list[tuple[Any, str, int, str, date, str, str, str, int, str]],
+) -> pd.DataFrame:
     if not rows:
         return pd.DataFrame(
             {
@@ -202,14 +204,14 @@ def _build_dataframe_from_source_rows(rows: list[SourceRow]) -> pd.DataFrame:
         )
     return pd.DataFrame(
         {
-            "line_number": np.array([r.line_number for r in rows], dtype=np.int64),
-            "source_id": pd.Series([r.source_id for r in rows], dtype="string"),
-            "booking_date": pd.Series([r.booking_date for r in rows], dtype="object"),
-            "reference": pd.Series([r.reference for r in rows], dtype="string"),
-            "raw_reference": pd.Series([r.raw_reference for r in rows], dtype="string"),
-            "raw_amount": pd.Series([r.raw_amount for r in rows], dtype="string"),
-            "amount_cents": np.array([r.amount_cents for r in rows], dtype=np.int64),
-            "currency": pd.Series([r.currency for r in rows], dtype="string"),
+            "line_number": np.array([r[2] for r in rows], dtype=np.int64),
+            "source_id": pd.Series([r[3] for r in rows], dtype="string"),
+            "booking_date": pd.Series([r[4] for r in rows], dtype="object"),
+            "reference": pd.Series([r[5] for r in rows], dtype="string"),
+            "raw_reference": pd.Series([r[6] for r in rows], dtype="string"),
+            "raw_amount": pd.Series([r[7] for r in rows], dtype="string"),
+            "amount_cents": np.array([r[8] for r in rows], dtype=np.int64),
+            "currency": pd.Series([r[9] for r in rows], dtype="string"),
         }
     )
 
@@ -360,18 +362,31 @@ def confirm_import_preview(
     # Execute Pandas FW-1 strictly OUTSIDE DB transactions (04).
     started = time.perf_counter()
     try:
-        all_source_rows = list(
+        all_source_rows: list[tuple[Any, str, int, str, date, str, str, str, int, str]] = list(
             SourceRow.objects.filter(
                 import_pair_id=import_pair_id,
                 organization_id=preview_meta.organization_id,
-            ).order_by("side", "line_number")
+            )
+            .order_by("side", "line_number")
+            .values_list(
+                "id",
+                "side",
+                "line_number",
+                "source_id",
+                "booking_date",
+                "reference",
+                "raw_reference",
+                "raw_amount",
+                "amount_cents",
+                "currency",
+            )
         )
-        bank_rows = [r for r in all_source_rows if r.side == SourceSide.BANK]
-        ledger_rows = [r for r in all_source_rows if r.side == SourceSide.LEDGER]
+        bank_rows = [r for r in all_source_rows if r[1] == SourceSide.BANK]
+        ledger_rows = [r for r in all_source_rows if r[1] == SourceSide.LEDGER]
 
         engine_output = reconcile_dataframes_fw1(
-            _build_dataframe_from_source_rows(bank_rows),
-            _build_dataframe_from_source_rows(ledger_rows),
+            _build_dataframe_from_row_tuples(bank_rows),
+            _build_dataframe_from_row_tuples(ledger_rows),
         )
         duration_ms = max(1, int(round((time.perf_counter() - started) * 1000)))
         now_utc = timezone.now()
@@ -428,11 +443,12 @@ def confirm_import_preview(
                         currency=c.currency,
                     )
                     for c in engine_output.cases
-                ]
+                ],
+                batch_size=2000,
             )
 
-            src_lookup: dict[tuple[str, str], SourceRow] = {
-                (sr.side, sr.source_id): sr for sr in all_source_rows
+            src_lookup: dict[tuple[str, str], Any] = {
+                (row[1], row[3]): row[0] for row in all_source_rows
             }
             case_lookup: dict[str, Case] = {c.reference: c for c in created_cases}
             members_to_create: list[CaseMember] = []
@@ -443,7 +459,7 @@ def confirm_import_preview(
                         CaseMember(
                             run=run,
                             case=case_obj,
-                            source_row=src_lookup[(SourceSide.BANK, sid)],
+                            source_row_id=src_lookup[(SourceSide.BANK, sid)],
                             organization=pair.organization,
                         )
                     )
@@ -452,11 +468,11 @@ def confirm_import_preview(
                         CaseMember(
                             run=run,
                             case=case_obj,
-                            source_row=src_lookup[(SourceSide.LEDGER, sid)],
+                            source_row_id=src_lookup[(SourceSide.LEDGER, sid)],
                             organization=pair.organization,
                         )
                     )
-            CaseMember.objects.bulk_create(members_to_create)
+            CaseMember.objects.bulk_create(members_to_create, batch_size=2000)
 
             reviews_to_create = [
                 Review(
@@ -469,7 +485,7 @@ def confirm_import_preview(
                 if case_obj.is_exception
             ]
             if reviews_to_create:
-                Review.objects.bulk_create(reviews_to_create)
+                Review.objects.bulk_create(reviews_to_create, batch_size=2000)
 
             pair.status = ImportPairStatus.CONFIRMED
             pair.save(update_fields=["status"])

@@ -56,7 +56,12 @@ class ReconciliationEngineOutput:
 
 
 def _group_side_dataframe(df: pd.DataFrame, prefix: str) -> pd.DataFrame:
-    """Group one side by reference into unique per-reference summaries before merging."""
+    """Group one side by reference into unique per-reference summaries before merging.
+
+    Uses pure vectorized Pandas grouping for integer cent totals and row counts, plus a
+    single linear pass over the sorted reference column for dates and source_id tuples
+    (avoiding slow per-group Python callbacks in GroupBy.agg at 10,000+ rows).
+    """
     if df.empty:
         return pd.DataFrame(
             {
@@ -74,26 +79,55 @@ def _group_side_dataframe(df: pd.DataFrame, prefix: str) -> pd.DataFrame:
         raise ReconciliationControlError("Empty or null reference key detected before grouping.")
 
     ordered = df.sort_values(["reference", "line_number"], kind="mergesort")
-    grouped = (
-        ordered.groupby("reference", sort=True, as_index=False)
+
+    # Fast Cython vectorized aggregation for counts and exact signed 64-bit cent sums.
+    numeric_grouped = (
+        ordered.groupby("reference", sort=False, as_index=False)
         .agg(
-            row_count=("source_id", "count"),
+            row_count=("amount_cents", "count"),
             total_cents=("amount_cents", "sum"),
-            min_date=("booking_date", "min"),
-            max_date=("booking_date", "max"),
-            source_ids=("source_id", tuple),
         )
         .rename(
             columns={
                 "row_count": f"{prefix}_row_count",
                 "total_cents": f"{prefix}_total_cents",
-                "min_date": f"{prefix}_min_date",
-                "max_date": f"{prefix}_max_date",
-                "source_ids": f"{prefix}_source_ids",
             }
         )
     )
-    return grouped
+
+    # Single O(N) pass over already-sorted columns for min/max calendar dates and source_ids.
+    refs = ordered["reference"].tolist()
+    sids = ordered["source_id"].tolist()
+    dates = ordered["booking_date"].tolist()
+
+    min_dates: list[date] = []
+    max_dates: list[date] = []
+    source_id_groups: list[tuple[str, ...]] = []
+
+    idx = 0
+    total_len = len(refs)
+    while idx < total_len:
+        cur_ref = refs[idx]
+        d_min = dates[idx]
+        d_max = d_min
+        group_sids = [str(sids[idx])]
+        idx += 1
+        while idx < total_len and refs[idx] == cur_ref:
+            d_val = dates[idx]
+            if d_val < d_min:
+                d_min = d_val
+            if d_val > d_max:
+                d_max = d_val
+            group_sids.append(str(sids[idx]))
+            idx += 1
+        min_dates.append(d_min)
+        max_dates.append(d_max)
+        source_id_groups.append(tuple(group_sids))
+
+    numeric_grouped[f"{prefix}_min_date"] = min_dates
+    numeric_grouped[f"{prefix}_max_date"] = max_dates
+    numeric_grouped[f"{prefix}_source_ids"] = source_id_groups
+    return numeric_grouped
 
 
 def _classify_fw1_case(
