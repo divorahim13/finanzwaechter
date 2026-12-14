@@ -26,6 +26,7 @@ from apps.imports.models import (
 from apps.imports.validator import PairValidationResult, validate_import_pair
 from apps.reconciliation.engine import RULE_VERSION_FW1, reconcile_dataframes_fw1
 from apps.reconciliation.models import Case, CaseMember, Run, RunStatus
+from apps.reviews.models import Review, ReviewState
 
 
 class ImportValidationFailedError(ValueError):
@@ -39,7 +40,7 @@ class ImportValidationFailedError(ValueError):
 class DuplicateApprovalRequiredError(ValueError):
     """Raised when exact duplicates exist and explicit approval was not provided."""
 
-    def __init__(self, validation: PairValidationResult) -> None:
+    def __init__(self, validation: PairValidationResult | None = None) -> None:
         super().__init__("Duplicate rows require explicit approval before confirmation.")
         self.validation = validation
 
@@ -265,6 +266,19 @@ def execute_and_persist_reconciliation(
                         )
                     )
             CaseMember.objects.bulk_create(members_to_create)
+
+            reviews_to_create = [
+                Review(
+                    case=case_obj,
+                    organization=organization,
+                    state=ReviewState.OPEN,
+                    version=1,
+                )
+                for case_obj in created_cases
+                if case_obj.is_exception
+            ]
+            if reviews_to_create:
+                Review.objects.bulk_create(reviews_to_create)
 
             expected_members = engine_output.bank_unique_rows + engine_output.ledger_unique_rows
             if len(members_to_create) != expected_members:

@@ -12,8 +12,67 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "brand_name": "FinanzWächter",
         "skip_to_content": "Zum Hauptinhalt springen",
         "nav_reconciliation": "Abgleich",
+        "nav_imports": "Importe",
+        "nav_run_details": "Ergebnisdetails",
         "nav_demo_badge": "Demo · Beispieldaten",
-        "nav_milestone_note": "M1 · Lokal",
+        "nav_milestone_note": "M2 · Lokal",
+        "nav_login": "Anmelden",
+        "nav_logout": "Abmelden",
+        "nav_staff_badge": "Intern",
+        "btn_new_reconciliation": "Neu abgleichen",
+        "btn_export_csv": "CSV exportieren",
+        "import_title": "CSV-Importe (Profil DE-1)",
+        "import_subtitle": (
+            "Laden Sie eine Bank- und eine Hauptbuch-CSV für ein Konto und maximal 31 Tage hoch."
+        ),
+        "import_demo_notice_title": "Demo-Modus · Fester Beispieldatensatz",
+        "import_demo_notice_body": (
+            "Im öffentlichen Demo-Modus sind freie Datei-Uploads deaktiviert. "
+            "Sie können die synthetischen Beispiel-Dateien herunterladen oder sich als "
+            "interner Analyst anmelden, um eigene Prüfläufe zu erstellen."
+        ),
+        "import_readonly_role_body": (
+            "Ihre Rolle erlaubt nur das Lesen bestehender Prüfläufe. "
+            "Neue Importe können ausschließlich von Analysten gestartet werden."
+        ),
+        "import_account_label": "Konto",
+        "import_period_start_label": "Zeitraum von",
+        "import_period_end_label": "Zeitraum bis",
+        "import_bank_file_label": "Bank-CSV (Profil DE-1, max. 5 MiB / 10.000 Zeilen)",
+        "import_ledger_file_label": "Hauptbuch-CSV (Profil DE-1, max. 5 MiB / 10.000 Zeilen)",
+        "import_submit_preview": "Prüfen und Vorschau erstellen",
+        "import_samples_title": "Synthetische Beispieldateien (DE-1)",
+        "import_reselect_hint": (
+            "Aus Sicherheitsgründen setzt der Browser Dateifelder nach einem Fehler zurück. "
+            "Bitte wählen Sie beide CSV-Dateien nach der Korrektur erneut aus."
+        ),
+        "import_validation_failed": (
+            "Import abgelehnt. Bitte korrigieren Sie die gemeldeten Zeilen; "
+            "es wurden keine Daten veröffentlicht."
+        ),
+        "import_preview_title": "Import-Vorschau",
+        "import_preview_expires": "Vorschau gültig bis",
+        "import_preview_bank_rows": "Bank-Zeilen",
+        "import_preview_ledger_rows": "Hauptbuch-Zeilen",
+        "import_preview_input": "Eingelesen",
+        "import_preview_duplicates": "Duplikate",
+        "import_preview_unique": "Eindeutig",
+        "import_preview_dup_warning": (
+            "Identische Wiederholungen derselben source_id werden einmalig gezählt. "
+            "Bitte bestätigen Sie die Duplikat-Bereinigung ausdrücklich."
+        ),
+        "import_preview_dup_checkbox": (
+            "Ich bestätige, dass die erkannten exakten Duplikate einmalig gezählt werden."
+        ),
+        "import_preview_confirm": "Abgleich starten und Ergebnis veröffentlichen",
+        "import_preview_expired_msg": (
+            "Diese Vorschau ist nach 30 Minuten abgelaufen. Bitte laden Sie das Paar erneut hoch."
+        ),
+        "import_preview_conflict_msg": (
+            "Dieser Import wird bereits verarbeitet oder wurde bereits bestätigt."
+        ),
+        "import_recent_runs": "Letzte Läufe Ihrer Organisation",
+        "import_open_run": "Ergebnis öffnen",
         "page_title": "Buchungsabgleich",
         "kpi_matched": "Abgeglichen",
         "kpi_matched_of": "von",
@@ -97,8 +156,66 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "brand_name": "FinanzWächter",
         "skip_to_content": "Skip to main content",
         "nav_reconciliation": "Reconciliation",
+        "nav_imports": "Imports",
+        "nav_run_details": "Run details",
         "nav_demo_badge": "Demo · Sample data",
-        "nav_milestone_note": "M1 · Local",
+        "nav_milestone_note": "M2 · Local",
+        "nav_login": "Sign in",
+        "nav_logout": "Sign out",
+        "nav_staff_badge": "Staff",
+        "btn_new_reconciliation": "New reconciliation",
+        "btn_export_csv": "Export CSV",
+        "import_title": "CSV Imports (DE-1 Profile)",
+        "import_subtitle": (
+            "Upload one bank CSV and one general ledger CSV for a scoped account (max 31 days)."
+        ),
+        "import_demo_notice_title": "Demo mode · Fixed synthetic dataset",
+        "import_demo_notice_body": (
+            "Public file uploads are disabled in demo mode. "
+            "You can download the synthetic sample CSVs or sign in as an internal analyst "
+            "to run custom reconciliations."
+        ),
+        "import_readonly_role_body": (
+            "Your role grants read access to published runs only. "
+            "Only analysts may upload and confirm new imports."
+        ),
+        "import_account_label": "Account",
+        "import_period_start_label": "Period start",
+        "import_period_end_label": "Period end",
+        "import_bank_file_label": "Bank CSV (DE-1 profile, max 5 MiB / 10,000 rows)",
+        "import_ledger_file_label": "General ledger CSV (DE-1 profile, max 5 MiB / 10,000 rows)",
+        "import_submit_preview": "Validate and create preview",
+        "import_samples_title": "Synthetic sample files (DE-1)",
+        "import_reselect_hint": (
+            "For browser security reasons, file inputs reset after validation errors. "
+            "Please re-select both CSV files after fixing the reported rows."
+        ),
+        "import_validation_failed": (
+            "Import rejected. Fix the reported rows; no partial results were published."
+        ),
+        "import_preview_title": "Import Preview",
+        "import_preview_expires": "Preview valid until",
+        "import_preview_bank_rows": "Bank rows",
+        "import_preview_ledger_rows": "General ledger rows",
+        "import_preview_input": "Input",
+        "import_preview_duplicates": "Duplicates",
+        "import_preview_unique": "Unique",
+        "import_preview_dup_warning": (
+            "Identical repetitions of the same source_id will be counted once. "
+            "Please explicitly approve deduplication before confirming."
+        ),
+        "import_preview_dup_checkbox": (
+            "I confirm that exact duplicate rows should be counted once."
+        ),
+        "import_preview_confirm": "Run reconciliation and publish result",
+        "import_preview_expired_msg": (
+            "This preview expired after 30 minutes. Please upload the CSV pair again."
+        ),
+        "import_preview_conflict_msg": (
+            "This import is already being processed or has already been confirmed."
+        ),
+        "import_recent_runs": "Recent runs in your organization",
+        "import_open_run": "Open result",
         "page_title": "Reconciliation",
         "kpi_matched": "Matched",
         "kpi_matched_of": "of",

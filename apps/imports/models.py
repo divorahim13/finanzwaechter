@@ -13,6 +13,7 @@ from apps.accounts.models import Account, Organization
 
 class ImportPairStatus(models.TextChoices):
     PREVIEW = "PREVIEW", "Preview"
+    PROCESSING = "PROCESSING", "Processing"
     CONFIRMED = "CONFIRMED", "Confirmed"
     FAILED = "FAILED", "Failed"
     EXPIRED = "EXPIRED", "Expired"
@@ -64,6 +65,7 @@ class ImportPair(models.Model):
         choices=ImportPairStatus.choices,
         default=ImportPairStatus.PREVIEW,
     )
+    version = models.PositiveIntegerField(default=1)
     expires_at = models.DateTimeField()
     created_at = models.DateTimeField(auto_now_add=True)
 
