@@ -1,0 +1,99 @@
+<section class="fw-card fw-detail-card" aria-labelledby="detail-heading-{{ detail.reference }}">
+  <div class="fw-detail-header">
+    <div class="fw-detail-title-row">
+      <h2 id="detail-heading-{{ detail.reference }}" class="fw-detail-ref">{{ detail.reference }}</h2>
+      {% include "web/partials/reason_badge.html" with reason=detail.reason label=detail.reason_label %}
+    </div>
+    <div class="fw-detail-tools">
+      <button
+        type="button"
+        class="btn btn-sm fw-btn-ghost fw-copy-ref-btn"
+        data-copy-value="{{ detail.reference }}"
+        data-copied-label="{{ t.detail_copied }}"
+      >
+        {{ t.detail_copy_ref }}
+      </button>
+      {% if not is_standalone %}
+        <a class="btn btn-sm fw-btn-ghost" href="{{ detail.standalone_url }}">
+          {{ t.detail_open_standalone }}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if detail.has_date_mismatch and detail.reason == 'AMOUNT_MISMATCH' %}
+    <div class="fw-secondary-flag">
+      {% include "web/partials/reason_badge.html" with reason="DATE_MISMATCH" label=t.detail_secondary_date %}
+    </div>
+  {% endif %}
+
+  <div class="fw-detail-diff-box">
+    <div class="fw-detail-diff-row">
+      <span class="fw-detail-diff-label">{{ t.detail_difference }}</span>
+      <div class="fw-detail-diff-values">
+        <span class="fw-detail-diff-eur fw-tabular">{{ detail.delta_display }}</span>
+        <span class="fw-detail-diff-cents fw-tabular">({{ detail.delta_cents_display }})</span>
+      </div>
+    </div>
+    <p class="fw-detail-explanation">{{ detail.explanation }}</p>
+  </div>
+
+  <div class="fw-summary-totals">
+    <div class="fw-summary-line">
+      <span class="fw-muted-label">{{ t.detail_bank }}</span>
+      <span class="fw-tabular fw-amount-val">{{ detail.bank_total_display }}</span>
+    </div>
+    <div class="fw-summary-line">
+      <span class="fw-muted-label">{{ t.detail_ledger }}</span>
+      <span class="fw-tabular fw-amount-val">{{ detail.ledger_total_display }}</span>
+    </div>
+    <div class="fw-summary-line fw-summary-line-total">
+      <span>{{ t.detail_diff_formula }}</span>
+      <span class="fw-tabular fw-amount-strong">{{ detail.delta_display }}</span>
+    </div>
+  </div>
+
+  <div class="fw-sources-block">
+    <h3 class="fw-section-subtitle">{{ t.detail_source_rows }}</h3>
+
+    <div class="fw-source-group">
+      <div class="fw-source-group-title">{{ t.detail_bank }}</div>
+      {% if detail.bank_rows %}
+        <ul class="fw-source-list">
+          {% for row in detail.bank_rows %}
+            <li class="fw-source-item">
+              <div class="fw-source-meta">
+                <span class="fw-source-id fw-tabular">{{ row.source_id }}</span>
+                <span class="fw-source-sub fw-tabular">{{ row.booking_date_display }} · {{ t.detail_row_label }} {{ row.line_number }}</span>
+              </div>
+              <span class="fw-source-amount fw-tabular">{{ row.amount_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="fw-source-empty">{{ t.detail_no_entry }}</p>
+      {% endif %}
+    </div>
+
+    <div class="fw-source-group">
+      <div class="fw-source-group-title">{{ t.detail_ledger }}</div>
+      {% if detail.ledger_rows %}
+        <ul class="fw-source-list">
+          {% for row in detail.ledger_rows %}
+            <li class="fw-source-item">
+              <div class="fw-source-meta">
+                <span class="fw-source-id fw-tabular">{{ row.source_id }}</span>
+                <span class="fw-source-sub fw-tabular">{{ row.booking_date_display }} · {{ t.detail_row_label }} {{ row.line_number }}</span>
+              </div>
+              <span class="fw-source-amount fw-tabular">{{ row.amount_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="fw-source-empty">{{ t.detail_no_entry }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <p class="fw-scope-note">{{ t.detail_m1_scope_note }}</p>
+</section>

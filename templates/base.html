@@ -1,0 +1,95 @@
+{% load static %}<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t.page_title }} · {{ t.brand_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/finanzwaechter.css' %}">
+</head>
+<body class="fw-body">
+  <a class="fw-skip-link" href="#main-content">{{ t.skip_to_content }}</a>
+
+  <header class="fw-header">
+    <nav class="navbar navbar-expand-md fw-navbar" aria-label="{{ t.brand_name }}">
+      <div class="container-fluid fw-container">
+        <a class="navbar-brand fw-brand" href="/?demo=1{% if lang == 'en' %}&amp;lang=en{% endif %}">
+          <svg class="fw-brand-mark" width="28" height="22" viewBox="0 0 28 22" fill="none" aria-hidden="true">
+            <rect x="6" y="3" width="20" height="5" rx="2.5" fill="#2EC4B6"/>
+            <rect x="2" y="13" width="16" height="5" rx="2.5" fill="#7BE3D9"/>
+          </svg>
+          <span class="fw-brand-text">{{ t.brand_name }}</span>
+        </a>
+
+        <button
+          class="navbar-toggler fw-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#fwMainNav"
+          aria-controls="fwMainNav"
+          aria-expanded="false"
+          aria-label="{{ t.menu_toggle }}"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <div class="collapse navbar-collapse" id="fwMainNav">
+          <ul class="navbar-nav me-auto mb-2 mb-md-0 fw-nav-links">
+            <li class="nav-item">
+              <a
+                class="nav-link fw-nav-link fw-nav-link-active"
+                aria-current="page"
+                href="/?demo=1{% if lang == 'en' %}&amp;lang=en{% endif %}"
+              >
+                {{ t.nav_reconciliation }}
+              </a>
+            </li>
+          </ul>
+
+          <div class="fw-nav-meta">
+            <div class="fw-lang-switch" role="group" aria-label="Language">
+              <a
+                href="{{ lang_de_url }}"
+                class="fw-lang-link {% if lang == 'de' %}fw-lang-active{% endif %}"
+                {% if lang == 'de' %}aria-current="true"{% endif %}
+                lang="de"
+              >DE</a>
+              <span class="fw-lang-sep" aria-hidden="true">/</span>
+              <a
+                href="{{ lang_en_url }}"
+                class="fw-lang-link {% if lang == 'en' %}fw-lang-active{% endif %}"
+                {% if lang == 'en' %}aria-current="true"{% endif %}
+                lang="en"
+              >EN</a>
+            </div>
+            <span class="fw-nav-divider" aria-hidden="true"></span>
+            <span class="fw-demo-pill">{{ t.nav_demo_badge }}</span>
+            <span class="fw-m1-pill">{{ t.nav_milestone_note }}</span>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="fw-main" tabindex="-1">
+    <div class="container-fluid fw-container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="fw-footer">
+    <div class="container-fluid fw-container fw-footer-inner">
+      <span>{{ t.footer_synthetic_notice }}</span>
+      {% if run_vm %}
+        <span class="fw-tabular">{{ run_vm.rule_version }} · {{ run_vm.profile }} · {{ run_vm.completed_at_display }}</span>
+      {% endif %}
+    </div>
+  </footer>
+
+  <div id="fw-live-region" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}" defer></script>
+  <script src="{% static 'js/abgleich.js' %}" defer></script>
+</body>
+</html>

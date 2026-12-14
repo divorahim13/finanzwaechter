@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Workspace · {{ t.brand_name }}{% endblock %}
+
+{% block content %}
+  <section class="fw-card fw-empty-state">
+    <h1 class="fw-page-h1">Workspace</h1>
+    <p class="fw-muted-text">
+      Active organizations:
+      {% for membership in memberships %}
+        <strong>{{ membership.organization.name }}</strong> ({{ membership.role }}){% if not forloop.last %}, {% endif %}
+      {% endfor %}
+    </p>
+  </section>
+{% endblock %}

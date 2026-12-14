@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ detail.reference }} · {{ t.brand_name }}{% endblock %}
+
+{% block content %}
+  <div class="fw-standalone-wrap">
+    <div class="fw-standalone-bar">
+      <a class="fw-back-link" href="{{ detail.back_url }}">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10.5 3.5L6 8L10.5 12.5M6.2 8H14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>{{ t.detail_back }}</span>
+      </a>
+      <span class="fw-standalone-meta fw-tabular">{{ t.nav_demo_badge }} · {{ run_vm.account_code }}</span>
+    </div>
+
+    {% include "web/partials/case_detail_card.html" with detail=detail is_standalone=True %}
+  </div>
+{% endblock %}

@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t.page_title }} · {{ t.brand_name }}{% endblock %}
+
+{% block content %}
+  {% if not run_vm %}
+    <section class="fw-card fw-empty-state" aria-labelledby="empty-run-title">
+      <h1 id="empty-run-title" class="fw-page-h1">{{ t.empty_no_run }}</h1>
+      <p class="fw-muted-text mb-0">{{ t.empty_no_run_hint }}</p>
+    </section>
+  {% else %}
+    <div class="fw-page-header">
+      <div class="fw-page-title-group">
+        <h1 class="fw-page-h1">{{ t.page_title }}</h1>
+        <p class="fw-page-meta fw-tabular">
+          {{ run_vm.account_code }} · {{ run_vm.period_display }} · {{ run_vm.currency }}
+        </p>
+      </div>
+      <span class="fw-mobile-demo-tag d-md-none">{{ t.nav_demo_badge }}</span>
+    </div>
+
+    <section class="fw-card fw-kpi-card" aria-label="{{ t.page_title }} KPIs">
+      <div class="fw-kpi-grid">
+        <div class="fw-kpi-item">
+          <div class="fw-kpi-label">{{ t.kpi_matched }}</div>
+          <div class="fw-kpi-value fw-tabular">
+            {{ run_vm.matched_cases }} {{ t.kpi_matched_of }} {{ run_vm.total_cases }}
+          </div>
+        </div>
+        <div class="fw-kpi-item">
+          <div class="fw-kpi-label">{{ t.kpi_review }}</div>
+          <div class="fw-kpi-value fw-tabular">{{ run_vm.exception_cases }}</div>
+        </div>
+        <div class="fw-kpi-item">
+          <div class="fw-kpi-label">{{ t.kpi_net_delta }}</div>
+          <div class="fw-kpi-value fw-tabular">{{ run_vm.net_delta_display }}</div>
+        </div>
+      </div>
+
+      <div class="fw-kpi-notice">
+        <svg class="fw-info-icon" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="8.2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 9V14M10 6.2H10.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span>{{ t.offsetting_warning }}</span>
+      </div>
+
+      <details class="fw-control-details" open>
+        <summary class="fw-control-summary">
+          <span class="fw-control-summary-left">
+            <svg class="fw-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.5 6L8 9.5L11.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>{{ t.control_toggle }}</span>
+          </span>
+          {% if run_vm.control_passed %}
+            <span class="fw-control-pill">{{ t.control_status_ok }}</span>
+          {% endif %}
+        </summary>
+        <div class="fw-control-grid">
+          <div class="fw-control-cell">
+            <span class="fw-control-key">{{ t.control_bank_total }}</span>
+            <span class="fw-control-val fw-tabular">{{ run_vm.bank_total_display }}</span>
+            <span class="fw-control-sub fw-tabular">{{ run_vm.bank_total_cents_display }}</span>
+          </div>
+          <div class="fw-control-cell">
+            <span class="fw-control-key">{{ t.control_ledger_total }}</span>
+            <span class="fw-control-val fw-tabular">{{ run_vm.ledger_total_display }}</span>
+            <span class="fw-control-sub fw-tabular">{{ run_vm.ledger_total_cents_display }}</span>
+          </div>
+          <div class="fw-control-cell">
+            <span class="fw-control-key">{{ t.control_net_delta }}</span>
+            <span class="fw-control-val fw-tabular">{{ run_vm.net_delta_display }}</span>
+            <span class="fw-control-sub fw-tabular">{{ run_vm.net_delta_cents_display }}</span>
+          </div>
+          <div class="fw-control-cell">
+            <span class="fw-control-key">{{ t.control_abs_delta }}</span>
+            <span class="fw-control-val fw-tabular">{{ run_vm.abs_delta_display }}</span>
+            <span class="fw-control-sub fw-tabular">{{ run_vm.abs_delta_cents_display }} · {{ t.control_abs_note }}</span>
+          </div>
+          <div class="fw-control-cell">
+            <span class="fw-control-key">{{ t.control_rows }}</span>
+            <span class="fw-control-val fw-tabular">{{ run_vm.total_unique_rows }}</span>
+            <span class="fw-control-sub fw-tabular">
+              {{ run_vm.bank_unique_rows }} {{ t.detail_bank }} · {{ run_vm.ledger_unique_rows }} {{ t.detail_ledger }} · {{ t.control_duplicates }}: {{ run_vm.duplicate_rows }}
+            </span>
+          </div>
+          <div class="fw-control-cell">
+            <span class="fw-control-key">{{ t.control_duration }}</span>
+            <span class="fw-control-val fw-tabular">{{ run_vm.processing_duration_ms }} ms</span>
+            <span class="fw-control-sub fw-tabular">{{ t.control_rule }}: {{ run_vm.rule_version }} / {{ run_vm.profile }}</span>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <div class="fw-workspace-grid" {% if focus_ref %}data-restore-focus="{{ focus_ref }}"{% endif %}>
+      <section class="fw-card fw-list-card" aria-label="{{ t.page_title }}">
+        <div class="fw-list-toolbar">
+          <div class="fw-tabs" role="navigation" aria-label="{{ t.page_title }}">
+            <a
+              href="{{ tab_review_url }}"
+              class="fw-tab {% if params.tab == 'review' %}fw-tab-active{% endif %}"
+              {% if params.tab == 'review' %}aria-current="true"{% endif %}
+            >
+              <span>{{ t.tab_review }}</span>
+              <span class="fw-tab-count fw-tabular">{{ review_count }}</span>
+            </a>
+            <a
+              href="{{ tab_all_url }}"
+              class="fw-tab {% if params.tab == 'all' %}fw-tab-active{% endif %}"
+              {% if params.tab == 'all' %}aria-current="true"{% endif %}
+            >
+              <span>{{ t.tab_all }}</span>
+              <span class="fw-tab-count fw-tabular">{{ total_count }}</span>
+            </a>
+          </div>
+
+          <form method="get" action="/" class="fw-filter-form" id="fwFilterForm">
+            <input type="hidden" name="demo" value="1">
+            {% if lang != 'de' %}<input type="hidden" name="lang" value="{{ lang }}">{% endif %}
+            {% if params.tab != 'review' %}<input type="hidden" name="tab" value="{{ params.tab }}">{% endif %}
+            {% if params.page_size != 25 %}<input type="hidden" name="page_size" value="{{ params.page_size }}">{% endif %}
+
+            <div class="fw-filter-field">
+              <label class="visually-hidden" for="fwReasonSelect">{{ t.filter_reason_label }}</label>
+              <select
+                id="fwReasonSelect"
+                name="reason"
+                class="form-select form-select-sm fw-select"
+                aria-label="{{ t.filter_reason_label }}"
+              >
+                <option value="">{{ t.filter_reason_all }}</option>
+                {% for opt in reason_options %}
+                  <option value="{{ opt.value }}" {% if opt.selected %}selected{% endif %}>
+                    {{ opt.label }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="fw-filter-field">
+              <label class="visually-hidden" for="fwSortSelect">{{ t.sort_label }}</label>
+              <select
+                id="fwSortSelect"
+                name="sort"
+                class="form-select form-select-sm fw-select"
+                aria-label="{{ t.sort_label }}"
+              >
+                <option value="reference" {% if params.sort == 'reference' %}selected{% endif %}>{{ t.sort_ref_asc }}</option>
+                <option value="-reference" {% if params.sort == '-reference' %}selected{% endif %}>{{ t.sort_ref_desc }}</option>
+                <option value="delta" {% if params.sort == 'delta' %}selected{% endif %}>{{ t.sort_delta_asc }}</option>
+                <option value="-delta" {% if params.sort == '-delta' %}selected{% endif %}>{{ t.sort_delta_desc }}</option>
+              </select>
+            </div>
+
+            <div class="fw-search-group">
+              <label class="visually-hidden" for="fwSearchInput">{{ t.search_label }}</label>
+              <input
+                id="fwSearchInput"
+                type="search"
+                name="q"
+                value="{{ params.q }}"
+                maxlength="35"
+                placeholder="{{ t.search_placeholder }}"
+                class="form-control form-control-sm fw-search-input"
+              >
+              <button type="submit" class="btn btn-sm fw-btn-primary">
+                {{ t.search_submit }}
+              </button>
+            </div>
+
+            {% if has_active_filters %}
+              <a href="{{ reset_filters_url }}" class="btn btn-sm fw-btn-ghost">
+                {{ t.filter_reset }}
+              </a>
+            {% endif %}
+          </form>
+        </div>
+
+        {% if rows %}
+          <!-- Desktop & Tablet semantic table (>= 768px) -->
+          <div class="table-responsive fw-table-wrap">
+            <table class="table fw-table mb-0">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t.col_reference }}</th>
+                  <th scope="col">{{ t.col_status }}</th>
+                  <th scope="col" class="text-end">{{ t.col_difference }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in rows %}
+                  <tr
+                    id="case-row-{{ row.reference }}"
+                    class="fw-case-row {% if row.is_selected %}fw-case-row-selected{% endif %}"
+                  >
+                    <td class="fw-ref-cell">
+                      <a
+                        href="{{ row.select_url }}"
+                        class="fw-row-link fw-row-link-desktop fw-tabular"
+                        {% if row.is_selected %}aria-current="true"{% endif %}
+                      >{{ row.reference }}</a>
+                      <a
+                        href="{{ row.standalone_url }}"
+                        class="fw-row-link fw-row-link-tablet fw-tabular"
+                        {% if row.is_selected %}aria-current="true"{% endif %}
+                      >{{ row.reference }}</a>
+                    </td>
+                    <td>
+                      <div class="fw-status-cell">
+                        {% include "web/partials/reason_badge.html" with reason=row.reason label=row.reason_label %}
+                        {% if row.has_date_mismatch and row.reason == 'AMOUNT_MISMATCH' %}
+                          <span class="fw-secondary-dot" title="{{ t.detail_secondary_date }}">+ {{ t.reason_DATE_MISMATCH }}</span>
+                        {% endif %}
+                      </div>
+                    </td>
+                    <td class="text-end fw-tabular fw-delta-cell">{{ row.delta_display }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile card list (< 768px) -->
+          <ul class="fw-mobile-list">
+            {% for row in rows %}
+              <li class="fw-mobile-item">
+                <a
+                  id="mobile-case-{{ row.reference }}"
+                  href="{{ row.standalone_url }}"
+                  class="fw-mobile-card {% if row.is_selected %}fw-mobile-card-selected{% endif %}"
+                >
+                  <div class="fw-mobile-top">
+                    <span class="fw-mobile-ref fw-tabular">{{ row.reference }}</span>
+                    <span class="fw-mobile-delta fw-tabular">{{ row.delta_display }}</span>
+                  </div>
+                  <div class="fw-mobile-bottom">
+                    {% include "web/partials/reason_badge.html" with reason=row.reason label=row.reason_label %}
+                  </div>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="fw-empty-inner">
+            {% if has_active_filters %}
+              <p class="fw-empty-title">{{ t.empty_filtered_title }}</p>
+              <p class="fw-muted-text">{{ t.empty_filtered_body }}</p>
+              <a href="{{ reset_filters_url }}" class="btn btn-sm fw-btn-primary">
+                {{ t.filter_reset }}
+              </a>
+            {% else %}
+              <p class="fw-empty-title">{{ t.empty_all_matched }}</p>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="fw-list-footer">
+          <div class="fw-tabular fw-muted-text">
+            {{ filtered_count }} {{ t.showing_prefix }} {{ total_count }} {{ t.showing_suffix }}
+            {% if has_active_filters %}({{ t.filtered_label }}){% endif %}
+          </div>
+
+          {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="fw-pagination" aria-label="Pagination">
+              {% if prev_url %}
+                <a class="btn btn-sm fw-btn-ghost" href="{{ prev_url }}">{{ t.pagination_prev }}</a>
+              {% endif %}
+              <span class="fw-tabular fw-muted-text">
+                {{ t.pagination_page }} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+              </span>
+              {% if next_url %}
+                <a class="btn btn-sm fw-btn-ghost" href="{{ next_url }}">{{ t.pagination_next }}</a>
+              {% endif %}
+            </nav>
+          {% endif %}
+        </div>
+      </section>
+
+      <aside class="fw-detail-pane" aria-label="Case detail">
+        {% if detail %}
+          {% include "web/partials/case_detail_card.html" with detail=detail is_standalone=False %}
+        {% else %}
+          <section class="fw-card fw-empty-state">
+            <p class="fw-muted-text mb-0">{{ t.detail_select_prompt }}</p>
+          </section>
+        {% endif %}
+      </aside>
+    </div>
+  {% endif %}
+{% endblock %}
