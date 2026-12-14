@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from apps.reporting.models import EvidencePriority, EvidenceStatus, SecurityEvidence
 
-CURRENT_EVIDENCE_REVISION = "m4-ci-verified"
+CURRENT_EVIDENCE_REVISION = "v1.0.0-live"
 
 BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
     {
@@ -61,17 +61,17 @@ BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
             "mutations, POST logout, and verified production settings."
         ),
         "evidence_de": (
-            "Übung / Konfigurationsprüfung (AT10, AT14, AT17): POST ohne CSRF-Token liefert 403; "
-            "manage.py check --deploy meldet 0 Warnungen lokal und in GitHub Actions CI "
-            "(#49376543174). Öffentliche TLS/HSTS-Prüfung (AT18) offen bis zum öffentlichen Deploy."
+            "Live verifiziert (AT10, AT14, AT17, AT18): HTTP→HTTPS 301, HSTS aktiv, "
+            "Session-Cookie Secure/HttpOnly/SameSite=Lax, CSRF-Block 403, "
+            "manage.py check --deploy 0 Warnungen (CI #49378365684)."
         ),
         "evidence_en": (
-            "Exercise / config check (AT10, AT14, AT17): POST without CSRF returns 403; "
-            "manage.py check --deploy reports 0 warnings locally and in GitHub Actions CI "
-            "(#49376543174). Public TLS/HSTS check (AT18) remains open until public deployment."
+            "Verified live (AT10, AT14, AT17, AT18): HTTP→HTTPS 301, HSTS active, "
+            "Secure/HttpOnly/SameSite=Lax session cookie, CSRF 403 guard, "
+            "manage.py check --deploy 0 warnings (CI #49378365684)."
         ),
         "test_references": (
-            "AT10, AT14, AT17 · test_m2_02, test_m3_01, manage.py check --deploy (AT18 open)"
+            "AT10, AT14, AT17, AT18 · test_m2_02, test_m3_01, live HTTPS header audit"
         ),
     },
     {
@@ -93,14 +93,15 @@ BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
             "Self-hosted assets without unsafe-inline and X-Frame-Options: DENY."
         ),
         "evidence_de": (
-            "Übung / Regressionstest (AT09, AT15): Skript-Tags in Notizen werden maskiert; "
-            "CSP default-src 'self' auf HTML & Swagger UI aktiv; keine externen CDN-Anfragen."
+            "Live verifiziert (AT09, AT15, AT18): Skript-Tags maskiert; strikte CSP "
+            "default-src 'self' und X-Frame-Options: DENY auf Live-URL aktiv; "
+            "0 externe CDN-Anfragen und 0 Konsolenfehler."
         ),
         "evidence_en": (
-            "Exercise / regression test (AT09, AT15): Script tags in notes are escaped; "
-            "CSP default-src 'self' active on HTML & Swagger UI; zero external CDN requests."
+            "Verified live (AT09, AT15, AT18): Script tags escaped; strict CSP default-src 'self' "
+            "and X-Frame-Options: DENY active on live URL; zero external CDN or console errors."
         ),
-        "test_references": "AT09, AT13, AT15 · test_m1_03, test_m2_02, test_m3_01, Playwright QA",
+        "test_references": "AT09, AT13, AT15, AT18 · test_m1_03, test_m2_02, live Playwright audit",
     },
     {
         "control_id": "F04",
@@ -180,16 +181,16 @@ BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
         ),
         "evidence_de": (
             "App-Schicht verifiziert (AT04, AT19): 5 MiB + 1 Byte & 10.001 Zeilen blockiert; "
-            "DRF-Throttling (429 + Retry-After + Erholung) getestet; 10.000 Zeilen/Seite Median "
-            "6,73 s / Max 6,89 s (≤ 10 s), Peak-RAM 159 MiB. Edge-WAF offen bis zum Public-Deploy."
+            "DRF 429 + Retry-After + Erholung; 10.000 Zeilen/Seite Median 6,73 s (≤ 10 s); "
+            "Live-Demo p95 2,05 s (≤ 3 s). Edge-WAF offen (Railway Free ohne Custom Domain)."
         ),
         "evidence_en": (
-            "App layer verified (AT04, AT19): 5 MiB + 1 byte & 10,001 rows blocked; DRF 429 "
-            "throttling + Retry-After + recovery verified; 10,000 rows/side median 6.73 s / "
-            "worst 6.89 s (≤ 10 s), peak RAM 159 MiB. Edge WAF remains open until public deploy."
+            "App layer verified (AT04, AT19): 5 MiB + 1 byte & 10,001 rows blocked; DRF 429 + "
+            "Retry-After + recovery; 10,000 rows/side median 6.73 s (≤ 10 s); live demo p95 "
+            "2.05 s (30 navs, ≤ 3 s). Edge WAF open (Railway Free locks custom domains)."
         ),
         "test_references": (
-            "AT04, AT19 · test_m1_02, test_m2_01, test_m4_01_ops.py, 10k-row PG16 benchmark"
+            "AT04, AT19 · test_m1_02, test_m2_01, test_m4_01_ops.py, 10k-row & live p95 benchmarks"
         ),
     },
     {
@@ -213,17 +214,17 @@ BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
         "evidence_de": (
             "Realer Befund am 15.12.2026 (M1-01): pip-audit meldete 7 Schwachstellen in "
             "djangorestframework 3.16.1 (PYSEC-2026-3827/3828, CVE-2026-114136–114138) und "
-            "pytest 8.4.2 (PYSEC-2026-1845). Aktualisiert auf DRF 3.18.3 und pytest 9.2.0; "
-            "GitHub Actions CI (#49376543174, Ubuntu + PostgreSQL 16) grün: 0 CVEs, 0 Bandit M/H."
+            "pytest 8.4.2 (PYSEC-2026-1845). Aktualisiert auf DRF 3.18.3 & pytest 9.2.0; "
+            "GitHub Actions CI (#49378365684) & Live-Container (Railway + Neon PG16) grün."
         ),
         "evidence_en": (
             "Real finding on 2026-12-15 (M1-01): pip-audit flagged 7 vulnerabilities in "
             "djangorestframework 3.16.1 (PYSEC-2026-3827/3828, CVE-2026-114136–114138) and "
-            "pytest 8.4.2 (PYSEC-2026-1845). Upgraded to DRF 3.18.3 and pytest 9.2.0; "
-            "GitHub Actions CI (#49376543174, Ubuntu + PostgreSQL 16) green: 0 CVEs, 0 Bandit M/H."
+            "pytest 8.4.2 (PYSEC-2026-1845). Upgraded to DRF 3.18.3 & pytest 9.2.0; "
+            "GitHub Actions CI (#49378365684) & live container (Railway + Neon PG16) green."
         ),
         "test_references": (
-            "AT17, AT20 · GitHub Actions CI #49376543174, uv.lock, pip-audit, bandit, pg_dump drill"
+            "AT17, AT18, AT20 · GitHub Actions CI #49378365684, uv.lock, pip-audit, bandit, pg_dump"
         ),
     },
     {
