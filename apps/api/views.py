@@ -1022,6 +1022,15 @@ class ScopedOpenApiSchemaView(SpectacularAPIView):
                         continue
                     filtered_paths[path_key] = path_item
                 response.data["paths"] = filtered_paths
+            schemas = response.data.get("components", {}).get("schemas")
+            if isinstance(schemas, dict):
+                for staff_schema in (
+                    "ActionEnum",
+                    "ImportConfirmApi",
+                    "ImportUploadApi",
+                    "StaffReviewApi",
+                ):
+                    schemas.pop(staff_schema, None)
         return response
 
 
