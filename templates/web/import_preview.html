@@ -11,74 +11,80 @@
       <span class="fw-standalone-meta fw-tabular">{{ pair.account.code }} · {{ period_display }} · {{ pair.profile }}</span>
     </div>
 
-    <section class="fw-card p-4">
-      <h1 class="fw-page-h1 mb-2">{{ t.import_preview_title }}</h1>
-      <p class="fw-muted-text mb-4 fw-tabular">
-        {{ t.import_preview_expires }}: {{ expires_display }}
-      </p>
-
-      <div class="row g-3 mb-4">
-        <div class="col-12 col-md-6">
-          <div class="fw-control-cell h-100">
-            <span class="fw-control-key">{{ t.import_preview_bank_rows }}</span>
-            <span class="fw-control-val fw-tabular">{{ pair.bank_unique_rows }} {{ t.import_preview_unique }}</span>
-            <span class="fw-control-sub fw-tabular">
-              {{ t.import_preview_input }}: {{ pair.bank_input_rows }} · {{ t.import_preview_duplicates }}: {{ pair.bank_duplicate_rows }}
-            </span>
-          </div>
-        </div>
-        <div class="col-12 col-md-6">
-          <div class="fw-control-cell h-100">
-            <span class="fw-control-key">{{ t.import_preview_ledger_rows }}</span>
-            <span class="fw-control-val fw-tabular">{{ pair.ledger_unique_rows }} {{ t.import_preview_unique }}</span>
-            <span class="fw-control-sub fw-tabular">
-              {{ t.import_preview_input }}: {{ pair.ledger_input_rows }} · {{ t.import_preview_duplicates }}: {{ pair.ledger_duplicate_rows }}
-            </span>
-          </div>
-        </div>
+    <section class="fw-card overflow-hidden">
+      <div class="fw-panel-header">
+        <span class="fw-panel-title">PRIVATE IMPORT PREVIEW · 30 MIN TTL</span>
+        <span class="fw-micro-label">{{ pair.profile }}</span>
       </div>
+      <div class="p-4">
+        <h1 class="fw-page-h1 mb-2">{{ t.import_preview_title }}</h1>
+        <p class="fw-muted-text mb-4 fw-tabular">
+          {{ t.import_preview_expires }}: {{ expires_display }}
+        </p>
 
-      {% if has_duplicates %}
-        <div class="fw-warn-banner mb-4" role="status">
-          <div class="fw-bold mb-1">{{ t.import_preview_dup_warning }}</div>
-          <ul class="mb-0 small fw-tabular">
-            {% for dup in duplicates %}
-              <li>{{ dup.side }} · {{ dup.source_id }} · {{ t.detail_row_label }} {{ dup.line_number }} (= {{ t.detail_row_label }} {{ dup.kept_line_number }})</li>
-            {% endfor %}
-          </ul>
-        </div>
-      {% endif %}
-
-      {% if is_expired %}
-        <div class="fw-error-banner mb-3" role="alert">{{ t.import_preview_expired_msg }}</div>
-        <a href="/importe/{% if lang == 'en' %}?lang=en{% endif %}" class="btn fw-btn-primary">
-          {{ t.nav_imports }}
-        </a>
-      {% elif is_confirmed and existing_run_url %}
-        <a href="{{ existing_run_url }}" class="btn fw-btn-primary">{{ t.import_open_run }}</a>
-      {% elif can_confirm %}
-        <form method="post" action="/importe/{{ pair.id }}/confirm/">
-          {% csrf_token %}
-          <input type="hidden" name="lang" value="{{ lang }}">
-          {{ confirm_form.version }}
-          {{ confirm_form.idempotency_key }}
-
-          {% if has_duplicates %}
-            <div class="form-check mb-4">
-              {{ confirm_form.approve_duplicates }}
-              <label class="form-check-label" for="{{ confirm_form.approve_duplicates.id_for_label }}">
-                {{ t.import_preview_dup_checkbox }}
-              </label>
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-md-6">
+            <div class="fw-control-cell fw-control-grid-boxed h-100">
+              <span class="fw-control-key">{{ t.import_preview_bank_rows }}</span>
+              <span class="fw-control-val fw-tabular">{{ pair.bank_unique_rows }} {{ t.import_preview_unique }}</span>
+              <span class="fw-control-sub fw-tabular">
+                {{ t.import_preview_input }}: {{ pair.bank_input_rows }} · {{ t.import_preview_duplicates }}: {{ pair.bank_duplicate_rows }}
+              </span>
             </div>
-          {% endif %}
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="fw-control-cell fw-control-grid-boxed h-100">
+              <span class="fw-control-key">{{ t.import_preview_ledger_rows }}</span>
+              <span class="fw-control-val fw-tabular">{{ pair.ledger_unique_rows }} {{ t.import_preview_unique }}</span>
+              <span class="fw-control-sub fw-tabular">
+                {{ t.import_preview_input }}: {{ pair.ledger_input_rows }} · {{ t.import_preview_duplicates }}: {{ pair.ledger_duplicate_rows }}
+              </span>
+            </div>
+          </div>
+        </div>
 
-          <button type="submit" class="btn fw-btn-primary">
-            {{ t.import_preview_confirm }}
-          </button>
-        </form>
-      {% else %}
-        <p class="fw-muted-text mb-0">{{ t.import_readonly_role_body }}</p>
-      {% endif %}
+        {% if has_duplicates %}
+          <div class="fw-warn-banner mb-4" role="status">
+            <div class="fw-bold mb-1">{{ t.import_preview_dup_warning }}</div>
+            <ul class="mb-0 small fw-tabular">
+              {% for dup in duplicates %}
+                <li>{{ dup.side }} · {{ dup.source_id }} · {{ t.detail_row_label }} {{ dup.line_number }} (= {{ t.detail_row_label }} {{ dup.kept_line_number }})</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        {% if is_expired %}
+          <div class="fw-error-banner mb-3" role="alert">{{ t.import_preview_expired_msg }}</div>
+          <a href="/importe/{% if lang == 'en' %}?lang=en{% endif %}" class="btn fw-btn-primary">
+            {{ t.nav_imports }}
+          </a>
+        {% elif is_confirmed and existing_run_url %}
+          <a href="{{ existing_run_url }}" class="btn fw-btn-primary">{{ t.import_open_run }}</a>
+        {% elif can_confirm %}
+          <form method="post" action="/importe/{{ pair.id }}/confirm/">
+            {% csrf_token %}
+            <input type="hidden" name="lang" value="{{ lang }}">
+            {{ confirm_form.version }}
+            {{ confirm_form.idempotency_key }}
+
+            {% if has_duplicates %}
+              <div class="form-check mb-4">
+                {{ confirm_form.approve_duplicates }}
+                <label class="form-check-label" for="{{ confirm_form.approve_duplicates.id_for_label }}">
+                  {{ t.import_preview_dup_checkbox }}
+                </label>
+              </div>
+            {% endif %}
+
+            <button type="submit" class="btn fw-btn-primary">
+              {{ t.import_preview_confirm }}
+            </button>
+          </form>
+        {% else %}
+          <p class="fw-muted-text mb-0">{{ t.import_readonly_role_body }}</p>
+        {% endif %}
+      </div>
     </section>
   </div>
 {% endblock %}

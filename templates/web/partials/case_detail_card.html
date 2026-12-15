@@ -1,4 +1,4 @@
-<section class="fw-card fw-detail-card" data-detail-card aria-labelledby="detail-heading-{{ detail.reference }}">
+<section class="fw-detail-card" data-detail-card aria-labelledby="detail-heading-{{ detail.reference }}">
   <div class="fw-detail-header">
     <div class="fw-detail-title-row">
       <h2 id="detail-heading-{{ detail.reference }}" class="fw-detail-ref" data-field="reference">{{ detail.reference }}</h2>
@@ -31,45 +31,57 @@
     </div>
   </div>
 
-  <div class="fw-error-banner mb-3 d-none" role="alert" data-field="api-error"></div>
+  <div class="fw-detail-section">
+    <div class="fw-error-banner mb-3 d-none" role="alert" data-field="api-error"></div>
 
-  {% if detail.has_date_mismatch and detail.reason == 'AMOUNT_MISMATCH' %}
-    <div class="fw-secondary-flag" data-field="secondary-date-flag">
-      {% include "web/partials/reason_badge.html" with reason="DATE_MISMATCH" label=t.detail_secondary_date %}
-    </div>
-  {% else %}
-    <div class="fw-secondary-flag d-none" data-field="secondary-date-flag">
-      {% include "web/partials/reason_badge.html" with reason="DATE_MISMATCH" label=t.detail_secondary_date %}
-    </div>
-  {% endif %}
+    {% if detail.has_date_mismatch and detail.reason == 'AMOUNT_MISMATCH' %}
+      <div class="fw-secondary-flag" data-field="secondary-date-flag">
+        {% include "web/partials/reason_badge.html" with reason="DATE_MISMATCH" label=t.detail_secondary_date %}
+      </div>
+    {% else %}
+      <div class="fw-secondary-flag d-none" data-field="secondary-date-flag">
+        {% include "web/partials/reason_badge.html" with reason="DATE_MISMATCH" label=t.detail_secondary_date %}
+      </div>
+    {% endif %}
 
-  <div class="fw-detail-diff-box">
-    <div class="fw-detail-diff-row">
-      <span class="fw-detail-diff-label">{{ t.detail_difference }}</span>
-      <div class="fw-detail-diff-values">
-        <span class="fw-detail-diff-eur fw-tabular" data-field="delta-display">{{ detail.delta_display }}</span>
-        <span class="fw-detail-diff-cents fw-tabular" data-field="delta-cents-display">({{ detail.delta_cents_display }})</span>
+    <div class="fw-detail-diff-box {% if not detail.is_exception %}fw-detail-diff-box-matched{% elif detail.delta_cents < 0 %}fw-detail-diff-box-neg{% endif %} mb-3">
+      <div class="fw-detail-diff-row">
+        <span class="fw-detail-diff-label">{{ t.detail_difference }}</span>
+        <div class="fw-detail-diff-values">
+          <span
+            class="fw-detail-diff-eur fw-tabular {% if detail.delta_cents < 0 %}fw-text-neg{% elif detail.delta_cents > 0 %}fw-text-pos{% endif %}"
+            data-field="delta-display"
+          >{{ detail.delta_display }}</span>
+          <span class="fw-detail-diff-cents fw-tabular" data-field="delta-cents-display">({{ detail.delta_cents_display }})</span>
+        </div>
+      </div>
+      <p class="fw-detail-explanation" data-field="explanation">{{ detail.explanation }}</p>
+    </div>
+
+    <!-- #2 Side-by-Side Bank vs General Ledger Comparison Grid -->
+    <div class="fw-compare-grid">
+      <div class="fw-compare-col">
+        <span class="fw-compare-side-label">
+          <span class="fw-legend-dot fw-legend-dot-bank" aria-hidden="true"></span>
+          {{ t.detail_bank }}
+        </span>
+        <span class="fw-compare-val fw-tabular" data-field="bank-total">{{ detail.bank_total_display }}</span>
+      </div>
+      <div class="fw-compare-col">
+        <span class="fw-compare-side-label">
+          <span class="fw-legend-dot fw-legend-dot-ledger" aria-hidden="true"></span>
+          {{ t.detail_ledger }}
+        </span>
+        <span class="fw-compare-val fw-tabular" data-field="ledger-total">{{ detail.ledger_total_display }}</span>
+      </div>
+      <div class="fw-compare-footer">
+        <span class="fw-muted-text">{{ t.detail_diff_formula }}</span>
+        <span class="fw-tabular fw-bold" data-field="delta-summary">{{ detail.delta_display }}</span>
       </div>
     </div>
-    <p class="fw-detail-explanation" data-field="explanation">{{ detail.explanation }}</p>
   </div>
 
-  <div class="fw-summary-totals">
-    <div class="fw-summary-line">
-      <span class="fw-muted-label">{{ t.detail_bank }}</span>
-      <span class="fw-tabular fw-amount-val" data-field="bank-total">{{ detail.bank_total_display }}</span>
-    </div>
-    <div class="fw-summary-line">
-      <span class="fw-muted-label">{{ t.detail_ledger }}</span>
-      <span class="fw-tabular fw-amount-val" data-field="ledger-total">{{ detail.ledger_total_display }}</span>
-    </div>
-    <div class="fw-summary-line fw-summary-line-total">
-      <span>{{ t.detail_diff_formula }}</span>
-      <span class="fw-tabular fw-amount-strong" data-field="delta-summary">{{ detail.delta_display }}</span>
-    </div>
-  </div>
-
-  <div class="fw-sources-block">
+  <div class="fw-detail-section">
     <h3 class="fw-section-subtitle">{{ t.detail_source_rows }}</h3>
 
     <div class="fw-source-group">
@@ -116,7 +128,7 @@
   </div>
 
   {% if detail.is_exception %}
-    <div class="fw-review-box">
+    <div class="fw-detail-section">
       {% if detail.review_error %}
         <div class="fw-error-banner mb-3" role="alert" tabindex="-1">
           <div class="fw-bold">{{ detail.review_error }}</div>
@@ -157,7 +169,7 @@
             {% endif %}
           {% endif %}
 
-          <label for="fwNote-{{ detail.reference }}" class="form-label fw-semibold small mb-1">
+          <label for="fwNote-{{ detail.reference }}" class="form-label fw-micro-label mb-1">
             {{ t.review_note_label }}
           </label>
           <textarea
@@ -168,7 +180,7 @@
             maxlength="500"
             required
             placeholder="{{ detail.note_placeholder }}"
-            class="form-control fw-note-input mb-3"
+            class="form-control fw-note-input mb-2"
           >{{ detail.draft_note }}</textarea>
 
           <button type="submit" class="btn fw-btn-primary w-100">
@@ -183,9 +195,9 @@
           <p class="fw-note-caption mb-0">{{ t.review_no_original_change }}</p>
         </form>
       {% elif detail.sod_blocked_for_user %}
-        <p class="fw-scope-note mt-0 pt-0 border-0">{{ t.review_sod_notice }}</p>
+        <p class="fw-scope-note">{{ t.review_sod_notice }}</p>
       {% else %}
-        <p class="fw-scope-note mt-0 pt-0 border-0">{{ t.review_no_original_change }}</p>
+        <p class="fw-scope-note">{{ t.review_no_original_change }}</p>
       {% endif %}
 
       <div class="fw-history-block" data-field="history-wrap">
@@ -211,6 +223,8 @@
       </div>
     </div>
   {% else %}
-    <p class="fw-scope-note">{{ t.review_no_original_change }}</p>
+    <div class="fw-detail-section">
+      <p class="fw-scope-note">{{ t.review_no_original_change }}</p>
+    </div>
   {% endif %}
 </section>

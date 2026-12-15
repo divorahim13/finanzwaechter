@@ -28,15 +28,15 @@
     </div>
   </div>
 
-  <section class="fw-card p-4 mb-4" aria-label="{{ t.control_toggle }}">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-      <h2 class="h5 fw-bold mb-0">{{ t.control_toggle }}</h2>
+  <section class="fw-card overflow-hidden mb-3" aria-label="{{ t.control_toggle }}">
+    <div class="fw-panel-header">
+      <h2 class="fw-panel-title">{{ t.control_toggle }}</h2>
       {% if run_vm.control_passed %}
         <span class="fw-control-pill">{{ t.control_status_ok }}</span>
       {% endif %}
     </div>
 
-    <div class="fw-control-grid px-0 pb-0">
+    <div class="fw-control-grid">
       <div class="fw-control-cell">
         <span class="fw-control-key">{{ t.control_bank_total }}</span>
         <span class="fw-control-val fw-tabular">{{ run_vm.bank_total_display }}</span>
@@ -73,40 +73,43 @@
     </div>
   </section>
 
-  <section class="fw-card p-4" aria-labelledby="reason-chart-title">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <section class="fw-card overflow-hidden" aria-labelledby="reason-chart-title">
+    <div class="fw-panel-header">
       <div>
-        <h2 id="reason-chart-title" class="h5 fw-bold mb-1">{{ t.details_chart_title }}</h2>
-        <p class="fw-muted-text small mb-0">{{ t.details_chart_hint }}</p>
+        <h2 id="reason-chart-title" class="fw-panel-title">{{ t.details_chart_title }}</h2>
       </div>
       <a href="{{ clear_filter_url }}" class="btn btn-sm fw-btn-ghost">{{ t.filter_reset }}</a>
     </div>
 
-    <!-- Accessible horizontal bar chart (clickable filters; readable without JS, hover, or color) -->
-    <div class="fw-bar-chart mb-4" role="list">
-      {% for item in breakdown %}
-        <a href="{{ item.filter_url }}" class="fw-bar-row" role="listitem">
-          <div class="fw-bar-label">
-            {% include "web/partials/reason_badge.html" with reason=item.reason label=item.label %}
-          </div>
-          <div class="fw-bar-track">
-            <progress
-              class="fw-reason-progress {% if item.reason == 'MATCHED' %}fw-progress-matched{% else %}fw-progress-warn{% endif %}"
-              value="{{ item.count }}"
-              max="{{ max_count }}"
-              aria-hidden="true"
-            ></progress>
-          </div>
-          <div class="fw-bar-nums fw-tabular">
-            <strong>{{ item.count }}</strong>
-            <span class="fw-muted-text">({{ item.pct }}%)</span>
-          </div>
-        </a>
-      {% endfor %}
+    <div class="p-3">
+      <p class="fw-muted-text small mb-3">{{ t.details_chart_hint }}</p>
+
+      <!-- Accessible horizontal bar chart (clickable filters; readable without JS, hover, or color) -->
+      <div class="fw-bar-chart mb-4" role="list">
+        {% for item in breakdown %}
+          <a href="{{ item.filter_url }}" class="fw-bar-row" role="listitem">
+            <div class="fw-bar-label">
+              {% include "web/partials/reason_badge.html" with reason=item.reason label=item.label %}
+            </div>
+            <div class="fw-bar-track">
+              <progress
+                class="fw-reason-progress {% if item.reason == 'MATCHED' %}fw-progress-matched{% else %}fw-progress-warn{% endif %}"
+                value="{{ item.count }}"
+                max="{{ max_count }}"
+                aria-hidden="true"
+              ></progress>
+            </div>
+            <div class="fw-bar-nums fw-tabular">
+              <strong>{{ item.count }}</strong>
+              <span class="fw-muted-text">({{ item.pct }}%)</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
     </div>
 
     <!-- Explicit accessible numeric breakdown table -->
-    <div class="table-responsive">
+    <div class="table-responsive border-top">
       <table class="table fw-table mb-0">
         <thead>
           <tr>

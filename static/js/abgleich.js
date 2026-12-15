@@ -279,15 +279,37 @@
               standaloneLink.setAttribute("href", standaloneUrl);
             }
 
-            // Update reason badge safely (class + label text)
+            // Sync active diverging bar highlight when selecting via DRF fetch
+            document.querySelectorAll(".fw-bar-col").forEach(function (barEl) {
+              barEl.classList.toggle(
+                "fw-bar-col-selected",
+                barEl.getAttribute("data-bar-ref") === data.reference
+              );
+            });
+
+            // Update reason badge safely (semantic institutional class + label text)
             const badgeWrap = card.querySelector("[data-field='reason-badge-wrap']");
             if (badgeWrap) {
               const badgeEl = badgeWrap.querySelector(".fw-badge");
               if (badgeEl) {
-                badgeEl.classList.remove("fw-badge-matched", "fw-badge-warning");
-                badgeEl.classList.add(
-                  data.reason === "MATCHED" ? "fw-badge-matched" : "fw-badge-warning"
+                badgeEl.classList.remove(
+                  "fw-badge-matched",
+                  "fw-badge-warning",
+                  "fw-badge-coral",
+                  "fw-badge-info",
+                  "fw-badge-ambig"
                 );
+                let badgeClass = "fw-badge-warning";
+                if (data.reason === "MATCHED") {
+                  badgeClass = "fw-badge-matched";
+                } else if (data.reason === "BANK_ONLY" || data.reason === "LEDGER_ONLY") {
+                  badgeClass = "fw-badge-coral";
+                } else if (data.reason === "AMBIGUOUS") {
+                  badgeClass = "fw-badge-ambig";
+                } else if (data.reason === "DATE_MISMATCH") {
+                  badgeClass = "fw-badge-info";
+                }
+                badgeEl.classList.add(badgeClass);
                 const spanLabel = badgeEl.querySelector("span");
                 if (spanLabel) {
                   spanLabel.textContent = data.reason_label;
@@ -322,6 +344,21 @@
             const deltaEl = card.querySelector("[data-field='delta-display']");
             if (deltaEl) {
               deltaEl.textContent = data.delta_display;
+              deltaEl.classList.remove("fw-text-neg", "fw-text-pos");
+              if (data.delta_cents < 0) {
+                deltaEl.classList.add("fw-text-neg");
+              } else if (data.delta_cents > 0) {
+                deltaEl.classList.add("fw-text-pos");
+              }
+            }
+            const diffBox = card.querySelector(".fw-detail-diff-box");
+            if (diffBox) {
+              diffBox.classList.remove("fw-detail-diff-box-matched", "fw-detail-diff-box-neg");
+              if (!data.is_exception) {
+                diffBox.classList.add("fw-detail-diff-box-matched");
+              } else if (data.delta_cents < 0) {
+                diffBox.classList.add("fw-detail-diff-box-neg");
+              }
             }
             const deltaCentsEl = card.querySelector("[data-field='delta-cents-display']");
             if (deltaCentsEl) {

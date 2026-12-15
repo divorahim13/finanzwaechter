@@ -142,6 +142,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Synthetische Beispieldaten (Mainblick Demo · DEMO-01). "
             "Keine Verbindung zu realen Bankkonten."
         ),
+        "chart_panel_title": "Bank vs. Hauptbuch · Vorgangsvergleich",
+        "chart_legend_bank": "Bank (Quellsumme)",
+        "chart_legend_ledger": "Hauptbuch (Quellsumme)",
+        "chart_hint": "Vorgang klicken, um Detail & Quellzeilen rechts zu prüfen.",
         "menu_toggle": "Navigation umschalten",
         "reason_MATCHED": "Abgeglichen",
         "reason_AMOUNT_MISMATCH": "Betrag abweichend",
@@ -444,6 +448,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "footer_synthetic_notice": (
             "Synthetic sample data (Mainblick Demo · DEMO-01). No connection to real bank accounts."
         ),
+        "chart_panel_title": "Bank vs. General Ledger · Case Comparison",
+        "chart_legend_bank": "Bank (source total)",
+        "chart_legend_ledger": "General ledger (source total)",
+        "chart_hint": "Select any bar to inspect source rows on the right.",
         "menu_toggle": "Toggle navigation",
         "reason_MATCHED": "Matched",
         "reason_AMOUNT_MISMATCH": "Amount mismatch",

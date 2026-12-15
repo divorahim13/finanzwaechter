@@ -297,6 +297,12 @@ def _format_detail_vm(
 
 
 def _build_run_summary_vm(run: Run, lang: str, *, closed_count: int = 0) -> dict[str, Any]:
+    matched_pct = (
+        round((run.matched_cases / run.total_cases) * 100.0, 1) if run.total_cases else 0.0
+    )
+    matched_pct_str = (
+        f"{matched_pct:.1f}".replace(".", ",") + " %" if lang == "de" else f"{matched_pct:.1f}%"
+    )
     return {
         "id": str(run.id),
         "account_code": run.account.code,
@@ -307,6 +313,7 @@ def _build_run_summary_vm(run: Run, lang: str, *, closed_count: int = 0) -> dict
         "profile": run.profile,
         "total_cases": run.total_cases,
         "matched_cases": run.matched_cases,
+        "matched_pct_display": matched_pct_str,
         "exception_cases": run.exception_cases,
         "open_review_cases": max(0, run.exception_cases - closed_count),
         "closed_cases": closed_count,
@@ -314,6 +321,7 @@ def _build_run_summary_vm(run: Run, lang: str, *, closed_count: int = 0) -> dict
         "bank_total_cents_display": format_cents_integer(run.bank_total_cents, lang),
         "ledger_total_display": format_eur_cents(run.ledger_total_cents, lang),
         "ledger_total_cents_display": format_cents_integer(run.ledger_total_cents, lang),
+        "net_delta_cents": run.net_delta_cents,
         "net_delta_display": format_eur_cents(run.net_delta_cents, lang, signed=True),
         "net_delta_cents_display": format_cents_integer(run.net_delta_cents, lang, signed=True),
         "abs_delta_display": format_eur_cents(run.abs_delta_sum_cents, lang),
@@ -459,6 +467,67 @@ def _render_reconciliation_page(
         qs = _build_query_string(lang=lang, params=params, demo=is_demo, **kwargs)
         return f"{base_list_path}?{qs}" if qs else base_list_path
 
+    # In-memory Meridian diverging bar chart geometry (0 extra SQL queries, pure SVG attributes).
+    chart_slice = page_cases[:10]
+    max_side_mag = (
+        max(
+            (
+                max(abs(c.bank_total_cents or 0), abs(c.ledger_total_cents or 0))
+                for c in chart_slice
+            ),
+            default=1,
+        )
+        or 1
+    )
+    chart_bars: list[dict[str, Any]] = []
+    for case, row_vm in zip(chart_slice, rows_vm[:10], strict=True):
+        bank_h = (
+            max(4, int(round((abs(case.bank_total_cents) / max_side_mag) * 46)))
+            if case.bank_total_cents is not None
+            else 0
+        )
+        ledger_h = (
+            max(4, int(round((abs(case.ledger_total_cents) / max_side_mag) * 46)))
+            if case.ledger_total_cents is not None
+            else 0
+        )
+        chart_bars.append(
+            {
+                "id": row_vm["id"],
+                "reference": case.reference,
+                "delta_cents": case.delta_cents,
+                "delta_display": row_vm["delta_display"],
+                "bank_h": bank_h,
+                "bank_y": 53 - bank_h,
+                "ledger_h": ledger_h,
+                "select_url": row_vm["select_url"],
+                "standalone_url": row_vm["standalone_url"],
+                "is_selected": row_vm["is_selected"],
+            }
+        )
+
+    reason_chips = [
+        {
+            "value": "",
+            "label": t["filter_reason_all"],
+            "active": params.reason == "",
+            "url": _url_with(reason_override="", page_override=1),
+        }
+    ] + [
+        {
+            "value": opt["value"],
+            "label": opt["label"],
+            "active": bool(opt["selected"]),
+            "url": _url_with(
+                tab_override="all" if opt["value"] == CaseReason.MATCHED else params.tab,
+                reason_override=opt["value"],
+                page_override=1,
+            ),
+        }
+        for opt in reason_options
+        if opt["value"] != CaseReason.MATCHED or params.tab == "all"
+    ]
+
     prev_url = (
         _url_with(page_override=list_result.page_obj.previous_page_number())
         if list_result.page_obj.has_previous()
@@ -504,6 +573,8 @@ def _render_reconciliation_page(
         "has_active_filters": has_active_filters,
         "has_demo_actions": has_demo_actions,
         "reason_options": reason_options,
+        "reason_chips": reason_chips,
+        "chart_bars": chart_bars,
         "review_state_options": review_state_options,
         "page_obj": list_result.page_obj,
         "prev_url": prev_url,

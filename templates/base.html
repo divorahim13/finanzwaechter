@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ t.page_title }} · {{ t.brand_name }}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+  {% block extra_css %}{% endblock %}
   <link rel="stylesheet" href="{% static 'css/finanzwaechter.css' %}">
 </head>
 <body class="fw-body">
@@ -17,11 +18,15 @@
           class="navbar-brand fw-brand"
           href="{% if is_authenticated_staff %}/abgleich/{% else %}/?demo=1{% endif %}{% if lang == 'en' %}{% if is_authenticated_staff %}?lang=en{% else %}&amp;lang=en{% endif %}{% endif %}"
         >
-          <svg class="fw-brand-mark" width="28" height="22" viewBox="0 0 28 22" fill="none" aria-hidden="true">
-            <rect x="6" y="3" width="20" height="5" rx="2.5" fill="#2EC4B6"/>
-            <rect x="2" y="13" width="16" height="5" rx="2.5" fill="#7BE3D9"/>
-          </svg>
+          <span class="fw-brand-square" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <rect x="2" y="2.5" width="8" height="2.2" rx="0.8" fill="#0B1416"/>
+              <rect x="2" y="7.2" width="5.5" height="2.2" rx="0.8" fill="#0B1416"/>
+            </svg>
+          </span>
           <span class="fw-brand-text">{{ t.brand_name }}</span>
+          <span class="fw-brand-slash d-none d-lg-inline" aria-hidden="true">/</span>
+          <span class="fw-brand-module d-none d-lg-inline">TREASURY</span>
         </a>
 
         <button
@@ -33,7 +38,7 @@
           aria-expanded="false"
           aria-label="{{ t.menu_toggle }}"
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
           </svg>
         </button>
@@ -90,6 +95,20 @@
           </ul>
 
           <div class="fw-nav-meta">
+            {% if is_authenticated_staff %}
+              <span class="fw-live-indicator">
+                <span class="fw-live-dot" aria-hidden="true"></span>
+                <span>{{ request.user.get_username }} · {{ t.nav_staff_badge }}</span>
+              </span>
+            {% else %}
+              <span class="fw-live-indicator">
+                <span class="fw-live-dot" aria-hidden="true"></span>
+                <span>{{ t.nav_demo_badge }}</span>
+              </span>
+            {% endif %}
+
+            <span class="fw-nav-divider d-none d-md-inline-block" aria-hidden="true"></span>
+
             <div class="fw-lang-switch" role="group" aria-label="{{ t.aria_language }}">
               <a
                 href="{{ lang_de_url }}"
@@ -97,7 +116,7 @@
                 {% if lang == 'de' %}aria-current="true"{% endif %}
                 lang="de"
               >DE</a>
-              <span class="fw-lang-sep" aria-hidden="true">/</span>
+              <span class="fw-lang-sep" aria-hidden="true"></span>
               <a
                 href="{{ lang_en_url }}"
                 class="fw-lang-link {% if lang == 'en' %}fw-lang-active{% endif %}"
@@ -105,16 +124,14 @@
                 lang="en"
               >EN</a>
             </div>
-            <span class="fw-nav-divider" aria-hidden="true"></span>
+
             {% if is_authenticated_staff %}
-              <span class="fw-demo-pill">{{ request.user.get_username }} · {{ t.nav_staff_badge }}</span>
               <form method="post" action="/logout/" class="d-inline">
                 {% csrf_token %}
                 <input type="hidden" name="lang" value="{{ lang }}">
                 <button type="submit" class="btn btn-sm fw-nav-logout">{{ t.nav_logout }}</button>
               </form>
             {% else %}
-              <span class="fw-demo-pill">{{ t.nav_demo_badge }}</span>
               <a
                 href="/login/{% if lang == 'en' %}?lang=en{% endif %}"
                 class="fw-nav-login-link"
@@ -149,7 +166,9 @@
         {% endif %}
       </span>
       {% if run_vm %}
-        <span class="fw-tabular">{{ run_vm.rule_version }} · {{ run_vm.profile }} · {{ run_vm.completed_at_display }}</span>
+        <span class="fw-tabular">FINANZWÄCHTER v1.0 · {{ run_vm.rule_version }} · {{ run_vm.profile }} · {{ run_vm.completed_at_display }}</span>
+      {% else %}
+        <span class="fw-tabular">FINANZWÄCHTER v1.0 · FW-1 · DE-1</span>
       {% endif %}
     </div>
   </footer>
@@ -159,7 +178,7 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="modal-title h5 fw-bold" id="fwConfirmModalTitle">{{ t.confirm_proceed }}</h2>
+          <h2 class="modal-title h6 fw-bold fw-mono text-uppercase" id="fwConfirmModalTitle">{{ t.confirm_proceed }}</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ t.confirm_cancel }}"></button>
         </div>
         <div class="modal-body" id="fwConfirmModalBody"></div>

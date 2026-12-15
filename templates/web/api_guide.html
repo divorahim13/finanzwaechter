@@ -16,70 +16,93 @@
     </div>
   </div>
 
-  <div class="row g-4 mb-4">
+  <div class="row g-3 mb-3">
     <div class="col-12 col-lg-4">
-      <section class="fw-card p-4 h-100">
-        <div class="fw-step-badge mb-2">1</div>
-        <h2 class="h6 fw-bold">{{ t.api_step1_title }}</h2>
-        <p class="small fw-muted-text mb-3">{{ t.api_step1_body }}</p>
-        <a href="/api/docs/{% if lang == 'en' %}?lang=en{% endif %}" class="btn btn-sm fw-btn-ghost">
-          /api/docs/
-        </a>
+      <section class="fw-card overflow-hidden h-100">
+        <div class="fw-panel-header">
+          <span class="fw-panel-title">STEP 01 · OPENAPI</span>
+          <span class="fw-step-badge">1</span>
+        </div>
+        <div class="p-3">
+          <h2 class="h6 fw-bold mb-2">{{ t.api_step1_title }}</h2>
+          <p class="small fw-muted-text mb-3">{{ t.api_step1_body }}</p>
+          <a href="/api/docs/{% if lang == 'en' %}?lang=en{% endif %}" class="btn btn-sm fw-btn-ghost">
+            /api/docs/
+          </a>
+        </div>
       </section>
     </div>
 
     <div class="col-12 col-lg-4">
-      <section class="fw-card p-4 h-100">
-        <div class="fw-step-badge mb-2">2</div>
-        <h2 class="h6 fw-bold">{{ t.api_step2_title }}</h2>
-        <p class="small fw-muted-text mb-3">{{ t.api_step2_body }}</p>
-        {% if demo_run_id %}
+      <section class="fw-card overflow-hidden h-100">
+        <div class="fw-panel-header">
+          <span class="fw-panel-title">STEP 02 · RUNS &amp; CASES</span>
+          <span class="fw-step-badge">2</span>
+        </div>
+        <div class="p-3">
+          <h2 class="h6 fw-bold mb-2">{{ t.api_step2_title }}</h2>
+          <p class="small fw-muted-text mb-3">{{ t.api_step2_body }}</p>
+          {% if demo_run_id %}
+            <div class="d-flex flex-column gap-2">
+              <a href="/api/v1/runs/{{ demo_run_id }}/?lang={{ lang }}" class="btn btn-sm fw-btn-ghost justify-content-start fw-tabular">
+                GET /api/v1/runs/…/
+              </a>
+              <a href="/api/v1/runs/{{ demo_run_id }}/cases/?lang={{ lang }}" class="btn btn-sm fw-btn-ghost justify-content-start fw-tabular">
+                GET /api/v1/runs/…/cases/
+              </a>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+
+    <div class="col-12 col-lg-4">
+      <section class="fw-card overflow-hidden h-100">
+        <div class="fw-panel-header">
+          <span class="fw-panel-title">STEP 03 · CASE INSPECT</span>
+          <span class="fw-step-badge">3</span>
+        </div>
+        <div class="p-3">
+          <h2 class="h6 fw-bold mb-2">{{ t.api_step3_title }}</h2>
+          <p class="small fw-muted-text mb-3">{{ t.api_step3_body }}</p>
           <div class="d-flex flex-column gap-2">
-            <a href="/api/v1/runs/{{ demo_run_id }}/?lang={{ lang }}" class="btn btn-sm fw-btn-ghost text-start fw-tabular">
-              GET /api/v1/runs/…/
-            </a>
-            <a href="/api/v1/runs/{{ demo_run_id }}/cases/?lang={{ lang }}" class="btn btn-sm fw-btn-ghost text-start fw-tabular">
-              GET /api/v1/runs/…/cases/
-            </a>
+            {% if case_1003_id %}
+              <a href="/api/v1/cases/{{ case_1003_id }}/?lang={{ lang }}" class="btn btn-sm fw-btn-ghost justify-content-start fw-tabular">
+                GET FFM-1003 (−450 Cent)
+              </a>
+            {% endif %}
+            {% if case_1006_id %}
+              <a href="/api/v1/cases/{{ case_1006_id }}/?lang={{ lang }}" class="btn btn-sm fw-btn-ghost justify-content-start fw-tabular">
+                GET FFM-1006 (Mehrdeutig)
+              </a>
+            {% endif %}
           </div>
-        {% endif %}
-      </section>
-    </div>
-
-    <div class="col-12 col-lg-4">
-      <section class="fw-card p-4 h-100">
-        <div class="fw-step-badge mb-2">3</div>
-        <h2 class="h6 fw-bold">{{ t.api_step3_title }}</h2>
-        <p class="small fw-muted-text mb-3">{{ t.api_step3_body }}</p>
-        <div class="d-flex flex-column gap-2">
-          {% if case_1003_id %}
-            <a href="/api/v1/cases/{{ case_1003_id }}/?lang={{ lang }}" class="btn btn-sm fw-btn-ghost text-start fw-tabular">
-              GET FFM-1003 (−450 Cent)
-            </a>
-          {% endif %}
-          {% if case_1006_id %}
-            <a href="/api/v1/cases/{{ case_1006_id }}/?lang={{ lang }}" class="btn btn-sm fw-btn-ghost text-start fw-tabular">
-              GET FFM-1006 (Mehrdeutig)
-            </a>
-          {% endif %}
         </div>
       </section>
     </div>
   </div>
 
-  <section class="fw-card p-4 mb-4" aria-labelledby="api-scope-heading">
-    <h2 id="api-scope-heading" class="h5 fw-bold mb-2">{{ t.api_access_title }}</h2>
-    <p class="fw-muted-text mb-0">
-      {% if is_authenticated_staff %}
-        {{ t.api_scope_staff }}
-      {% else %}
-        {{ t.api_scope_public }}
-      {% endif %}
-    </p>
+  <section class="fw-card overflow-hidden mb-3" aria-labelledby="api-scope-heading">
+    <div class="fw-panel-header">
+      <h2 id="api-scope-heading" class="fw-panel-title">{{ t.api_access_title }}</h2>
+      <span class="fw-micro-label">CONTRACT v1</span>
+    </div>
+    <div class="p-3">
+      <p class="fw-muted-text mb-0">
+        {% if is_authenticated_staff %}
+          {{ t.api_scope_staff }}
+        {% else %}
+          {{ t.api_scope_public }}
+        {% endif %}
+      </p>
+    </div>
   </section>
 
-  <section class="fw-card p-4" aria-labelledby="api-status-heading">
-    <h2 id="api-status-heading" class="h5 fw-bold mb-3">{{ t.api_status_title }}</h2>
+  <section class="fw-card overflow-hidden" aria-labelledby="api-status-heading">
+    <div class="fw-panel-header">
+      <h2 id="api-status-heading" class="fw-panel-title">{{ t.api_status_title }}</h2>
+      <span class="fw-micro-label">UNIFORM ERROR ENVELOPE · TRACE_ID</span>
+    </div>
     <div class="table-responsive">
       <table class="table fw-table mb-0">
         <thead>
@@ -89,13 +112,13 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td class="fw-tabular fw-bold">200 / 201</td><td>{{ t.api_code_200 }}</td></tr>
-          <tr><td class="fw-tabular fw-bold">400</td><td>{{ t.api_code_400 }}</td></tr>
-          <tr><td class="fw-tabular fw-bold">403</td><td>{{ t.api_code_403 }}</td></tr>
-          <tr><td class="fw-tabular fw-bold">404</td><td>{{ t.api_code_404 }}</td></tr>
-          <tr><td class="fw-tabular fw-bold">409</td><td>{{ t.api_code_409 }}</td></tr>
-          <tr><td class="fw-tabular fw-bold">410</td><td>{{ t.api_code_410 }}</td></tr>
-          <tr><td class="fw-tabular fw-bold">429</td><td>{{ t.api_code_429 }}</td></tr>
+          <tr><td class="fw-tabular fw-bold fw-text-pos">200 / 201</td><td>{{ t.api_code_200 }}</td></tr>
+          <tr><td class="fw-tabular fw-bold fw-text-warn">400</td><td>{{ t.api_code_400 }}</td></tr>
+          <tr><td class="fw-tabular fw-bold fw-text-neg">403</td><td>{{ t.api_code_403 }}</td></tr>
+          <tr><td class="fw-tabular fw-bold fw-text-neg">404</td><td>{{ t.api_code_404 }}</td></tr>
+          <tr><td class="fw-tabular fw-bold fw-text-warn">409</td><td>{{ t.api_code_409 }}</td></tr>
+          <tr><td class="fw-tabular fw-bold fw-text-warn">410</td><td>{{ t.api_code_410 }}</td></tr>
+          <tr><td class="fw-tabular fw-bold fw-text-neg">429</td><td>{{ t.api_code_429 }}</td></tr>
         </tbody>
       </table>
     </div>

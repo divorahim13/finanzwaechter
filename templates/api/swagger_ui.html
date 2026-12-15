@@ -3,6 +3,10 @@
 
 {% block title %}OpenAPI · {{ t.brand_name }}{% endblock %}
 
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'vendor/swagger-ui/swagger-ui.css' %}">
+{% endblock %}
+
 {% block content %}
   <div class="fw-page-header">
     <div class="fw-page-title-group">
@@ -23,9 +27,14 @@
     </div>
   </div>
 
-  <link rel="stylesheet" href="{% static 'vendor/swagger-ui/swagger-ui.css' %}">
-  <section class="fw-card p-3">
-    <div id="fw-swagger-ui" data-schema-url="{{ schema_url }}"></div>
+  <section class="fw-card overflow-hidden">
+    <div class="fw-panel-header">
+      <h2 class="fw-panel-title">FINANZWÄCHTER OPENAPI 3.0 · SELF-HOSTED SWAGGER UI</h2>
+      <span class="fw-control-pill">ZERO CDN · CSP 'SELF'</span>
+    </div>
+    <div class="p-3 fw-swagger-shell">
+      <div id="fw-swagger-ui" data-schema-url="{{ schema_url }}"></div>
+    </div>
   </section>
   <script src="{% static 'vendor/swagger-ui/swagger-ui-bundle.js' %}" defer></script>
   <script src="{% static 'js/swagger_init.js' %}" defer></script>

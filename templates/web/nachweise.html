@@ -18,12 +18,17 @@
     </div>
   </div>
 
-  <section class="fw-card p-4 mb-4" aria-labelledby="ev-scope-heading">
-    <h2 id="ev-scope-heading" class="h5 fw-bold mb-2">{{ t.ev_synthetic_title }}</h2>
-    <p class="fw-muted-text mb-3">{{ t.ev_synthetic_body }}</p>
+  <section class="fw-card overflow-hidden mb-3" aria-labelledby="ev-scope-heading">
+    <div class="fw-panel-header">
+      <h2 id="ev-scope-heading" class="fw-panel-title">{{ t.ev_synthetic_title }}</h2>
+      {% if run_vm and run_vm.control_passed %}
+        <span class="fw-control-pill">{{ t.control_status_ok }}</span>
+      {% endif %}
+    </div>
+    <div class="px-3 py-2 border-bottom fw-muted-text small">{{ t.ev_synthetic_body }}</div>
 
     {% if run_vm %}
-      <div class="fw-control-grid px-0 pb-0">
+      <div class="fw-control-grid">
         <div class="fw-control-cell">
           <span class="fw-control-key">{{ t.control_bank_total }}</span>
           <span class="fw-control-val fw-tabular">{{ run_vm.bank_total_display }}</span>
@@ -58,72 +63,78 @@
     {% endif %}
   </section>
 
-  <section class="fw-card p-4 mb-4" aria-labelledby="ev-register-heading">
-    <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
-      <div>
-        <h2 id="ev-register-heading" class="h5 fw-bold mb-1">{{ t.ev_register_title }}</h2>
-        <p class="small fw-muted-text mb-0">{{ t.ev_status_legend }}</p>
-      </div>
+  <section class="fw-card overflow-hidden mb-3" aria-labelledby="ev-register-heading">
+    <div class="fw-panel-header">
+      <h2 id="ev-register-heading" class="fw-panel-title">{{ t.ev_register_title }}</h2>
+      <span class="fw-micro-label">F01 – F08</span>
     </div>
+    <div class="p-3">
+      <p class="small fw-muted-text mb-3">{{ t.ev_status_legend }}</p>
 
-    <div class="d-flex flex-column gap-3">
-      {% for ctrl in controls %}
-        <details class="fw-evidence-item" {% if ctrl.control_id == 'F04' or ctrl.control_id == 'F07' %}open{% endif %}>
-          <summary class="fw-evidence-summary">
-            <div class="fw-evidence-left">
-              <span class="fw-evidence-id fw-tabular">{{ ctrl.control_id }}</span>
-              <span class="fw-evidence-title">{{ ctrl.title }}</span>
+      <div class="d-flex flex-column gap-2">
+        {% for ctrl in controls %}
+          <details class="fw-evidence-item" {% if ctrl.control_id == 'F04' or ctrl.control_id == 'F07' %}open{% endif %}>
+            <summary class="fw-evidence-summary">
+              <div class="fw-evidence-left">
+                <span class="fw-evidence-id fw-tabular">{{ ctrl.control_id }}</span>
+                <span class="fw-evidence-title">{{ ctrl.title }}</span>
+              </div>
+              <div class="fw-evidence-badges">
+                <span class="fw-review-pill fw-review-pill-open">{{ ctrl.priority_label }} · {{ ctrl.category }}</span>
+                <span class="fw-badge {% if ctrl.status == 'REMEDIATED' or ctrl.status == 'VERIFIED' %}fw-badge-matched{% else %}fw-badge-warning{% endif %}">
+                  {{ ctrl.status_label }}
+                </span>
+                {% if ctrl.automated_tested %}
+                  <span class="fw-control-pill">{{ t.ev_auto_tested }}</span>
+                {% endif %}
+                <span class="fw-review-pill fw-review-pill-open">{{ ctrl.kind_label }}</span>
+              </div>
+            </summary>
+
+            <div class="fw-evidence-body">
+              <p class="mb-2">{{ ctrl.summary }}</p>
+              <p class="mb-2 fw-semibold small">{{ ctrl.evidence }}</p>
+              <div class="small fw-muted-text fw-tabular d-flex flex-wrap gap-3">
+                <span><strong>{{ t.ev_refs_label }}:</strong> {{ ctrl.test_references }}</span>
+                <span><strong>Revision:</strong> {{ ctrl.release_revision }}</span>
+                <span><strong>{{ t.ev_verified_at_label }}:</strong> {{ ctrl.verified_at_display }}</span>
+                <span>
+                  <strong>{{ t.ev_manual_label }}:</strong>
+                  {% if ctrl.manual_verified %}{{ t.ev_yes }}{% else %}{{ t.ev_manual_open }}{% endif %}
+                </span>
+              </div>
             </div>
-            <div class="fw-evidence-badges">
-              <span class="fw-review-pill fw-review-pill-open">{{ ctrl.priority_label }} · {{ ctrl.category }}</span>
-              <span class="fw-badge {% if ctrl.status == 'REMEDIATED' or ctrl.status == 'VERIFIED' %}fw-badge-matched{% else %}fw-badge-warning{% endif %}">
-                {{ ctrl.status_label }}
-              </span>
-              {% if ctrl.automated_tested %}
-                <span class="fw-control-pill">{{ t.ev_auto_tested }}</span>
-              {% endif %}
-              <span class="fw-review-pill fw-review-pill-open">{{ ctrl.kind_label }}</span>
-            </div>
-          </summary>
-
-          <div class="fw-evidence-body">
-            <p class="mb-2">{{ ctrl.summary }}</p>
-            <p class="mb-2 fw-semibold small">{{ ctrl.evidence }}</p>
-            <div class="small fw-muted-text fw-tabular d-flex flex-wrap gap-3">
-              <span><strong>{{ t.ev_refs_label }}:</strong> {{ ctrl.test_references }}</span>
-              <span><strong>Revision:</strong> {{ ctrl.release_revision }}</span>
-              <span><strong>{{ t.ev_verified_at_label }}:</strong> {{ ctrl.verified_at_display }}</span>
-              <span>
-                <strong>{{ t.ev_manual_label }}:</strong>
-                {% if ctrl.manual_verified %}{{ t.ev_yes }}{% else %}{{ t.ev_manual_open }}{% endif %}
-              </span>
-            </div>
-          </div>
-        </details>
-      {% endfor %}
-    </div>
-  </section>
-
-  <section class="fw-card p-4" aria-labelledby="ev-f04-heading">
-    <h2 id="ev-f04-heading" class="h5 fw-bold mb-2">{{ t.ev_f04_card_title }}</h2>
-    <p class="fw-muted-text small mb-3">{{ t.ev_f04_card_body }}</p>
-
-    <div class="mb-3">
-      <div class="small fw-bold mb-2">{{ t.ev_f04_columns_label }} (11):</div>
-      <div class="d-flex flex-wrap gap-2">
-        {% for col in f04_columns %}
-          <code class="fw-code-chip">{{ col }}</code>
+          </details>
         {% endfor %}
       </div>
     </div>
+  </section>
 
-    <div class="d-flex flex-wrap gap-2">
-      <a href="/demo/export/?profile=DE-1" class="btn btn-sm fw-btn-primary">
-        {{ t.export_profile_de }}
-      </a>
-      <a href="/demo/export/?profile=EN-1" class="btn btn-sm fw-btn-ghost">
-        {{ t.export_profile_en }}
-      </a>
+  <section class="fw-card overflow-hidden" aria-labelledby="ev-f04-heading">
+    <div class="fw-panel-header">
+      <h2 id="ev-f04-heading" class="fw-panel-title">{{ t.ev_f04_card_title }}</h2>
+      <span class="fw-micro-label">11 COLUMNS · ZERO FREE TEXT</span>
+    </div>
+    <div class="p-3">
+      <p class="fw-muted-text small mb-3">{{ t.ev_f04_card_body }}</p>
+
+      <div class="mb-3">
+        <div class="fw-micro-label mb-2">{{ t.ev_f04_columns_label }} (11):</div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for col in f04_columns %}
+            <code class="fw-code-chip">{{ col }}</code>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/demo/export/?profile=DE-1" class="btn btn-sm fw-btn-primary">
+          {{ t.export_profile_de }}
+        </a>
+        <a href="/demo/export/?profile=EN-1" class="btn btn-sm fw-btn-ghost">
+          {{ t.export_profile_en }}
+        </a>
+      </div>
     </div>
   </section>
 {% endblock %}

@@ -4,56 +4,62 @@
 
 {% block content %}
   <div class="fw-login-wrap">
-    <section class="fw-card p-4" aria-labelledby="login-heading">
-      <h1 id="login-heading" class="fw-page-h1 mb-1">{{ t.login_title }}</h1>
-      <p class="fw-muted-text mb-4">{{ t.login_subtitle }}</p>
+    <section class="fw-card overflow-hidden" aria-labelledby="login-heading">
+      <div class="fw-panel-header">
+        <span class="fw-panel-title">FINANZWÄCHTER · AUTHENTICATION</span>
+        <span class="fw-micro-label">SESSION · CSRF</span>
+      </div>
+      <div class="p-4">
+        <h1 id="login-heading" class="fw-page-h1 mb-1">{{ t.login_title }}</h1>
+        <p class="fw-muted-text mb-4">{{ t.login_subtitle }}</p>
 
-      {% if session_expired_notice %}
-        <div class="fw-warn-banner mb-3" role="status">{{ session_expired_notice }}</div>
-      {% endif %}
+        {% if session_expired_notice %}
+          <div class="fw-warn-banner mb-3" role="status">{{ session_expired_notice }}</div>
+        {% endif %}
 
-      {% if error_message %}
-        <div class="fw-error-banner mb-3" role="alert">{{ error_message }}</div>
-      {% endif %}
+        {% if error_message %}
+          <div class="fw-error-banner mb-3" role="alert">{{ error_message }}</div>
+        {% endif %}
 
-      <form method="post" action="/login/{% if lang == 'en' %}?lang=en{% endif %}">
-        {% csrf_token %}
-        <input type="hidden" name="lang" value="{{ lang }}">
-        <input type="hidden" name="next" value="{{ next_url }}">
+        <form method="post" action="/login/{% if lang == 'en' %}?lang=en{% endif %}">
+          {% csrf_token %}
+          <input type="hidden" name="lang" value="{{ lang }}">
+          <input type="hidden" name="next" value="{{ next_url }}">
 
-        <div class="mb-3">
-          <label for="id_username" class="form-label fw-semibold">{{ t.login_username }}</label>
-          <input
-            id="id_username"
-            name="username"
-            type="text"
-            value="{{ username_value }}"
-            autocomplete="username"
-            required
-            class="form-control fw-search-input"
-          >
+          <div class="mb-3">
+            <label for="id_username" class="form-label fw-micro-label">{{ t.login_username }}</label>
+            <input
+              id="id_username"
+              name="username"
+              type="text"
+              value="{{ username_value }}"
+              autocomplete="username"
+              required
+              class="form-control fw-search-input"
+            >
+          </div>
+
+          <div class="mb-4">
+            <label for="id_password" class="form-label fw-micro-label">{{ t.login_password }}</label>
+            <input
+              id="id_password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              class="form-control fw-search-input"
+            >
+          </div>
+
+          <button type="submit" class="btn fw-btn-primary w-100">{{ t.login_submit }}</button>
+        </form>
+
+        <div class="mt-4 pt-3 border-top small fw-muted-text d-flex justify-content-between align-items-center">
+          <span>{{ t.login_demo_hint }}</span>
+          <a href="/?demo=1{% if lang == 'en' %}&amp;lang=en{% endif %}" class="fw-back-link">
+            {{ t.nav_demo_badge }}
+          </a>
         </div>
-
-        <div class="mb-4">
-          <label for="id_password" class="form-label fw-semibold">{{ t.login_password }}</label>
-          <input
-            id="id_password"
-            name="password"
-            type="password"
-            autocomplete="current-password"
-            required
-            class="form-control fw-search-input"
-          >
-        </div>
-
-        <button type="submit" class="btn fw-btn-primary w-100">{{ t.login_submit }}</button>
-      </form>
-
-      <div class="mt-4 pt-3 border-top small fw-muted-text d-flex justify-content-between align-items-center">
-        <span>{{ t.login_demo_hint }}</span>
-        <a href="/?demo=1{% if lang == 'en' %}&amp;lang=en{% endif %}" class="fw-back-link">
-          {{ t.nav_demo_badge }}
-        </a>
       </div>
     </section>
   </div>
