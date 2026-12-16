@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from apps.reporting.models import EvidencePriority, EvidenceStatus, SecurityEvidence
 
-CURRENT_EVIDENCE_REVISION = "v1.0.0-live"
+CURRENT_EVIDENCE_REVISION = "v1.0.1-meridian"
 
 BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
     {
@@ -63,12 +63,12 @@ BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
         "evidence_de": (
             "Live verifiziert (AT10, AT14, AT17, AT18): HTTP→HTTPS 301, HSTS aktiv, "
             "Session-Cookie Secure/HttpOnly/SameSite=Lax, CSRF-Block 403, "
-            "manage.py check --deploy 0 Warnungen (CI #49378365684)."
+            "manage.py check --deploy 0 Warnungen (CI #49440478371)."
         ),
         "evidence_en": (
             "Verified live (AT10, AT14, AT17, AT18): HTTP→HTTPS 301, HSTS active, "
             "Secure/HttpOnly/SameSite=Lax session cookie, CSRF 403 guard, "
-            "manage.py check --deploy 0 warnings (CI #49378365684)."
+            "manage.py check --deploy 0 warnings (CI #49440478371)."
         ),
         "test_references": (
             "AT10, AT14, AT17, AT18 · test_m2_02, test_m3_01, live HTTPS header audit"
@@ -122,14 +122,14 @@ BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
             "integer cents, UTC timestamp). Notes, actor names, and filenames are excluded."
         ),
         "evidence_de": (
-            "Übungskarte F04 (AT12): Notizen mit =CMD und =HYPERLINK erscheinen nicht im Export; "
-            "FFM-1003 (−450 Cent) und FFM-1006 (−7000/−7000/0 Cent) geprüft. Manuelle Prüfung in "
-            "Excel/LibreOffice noch offen."
+            "Übungskarte F04 (AT12): =CMD/=HYPERLINK ausgeschlossen; FFM-1003 (−450) & FFM-1006 "
+            "(−7000/−7000/0 Cent) geprüft. DE-1 CSV in Microsoft Excel 16.0 (11 Spalten, "
+            "0 Formeln) verifiziert; LibreOffice Calc noch offen."
         ),
         "evidence_en": (
-            "Exercise card F04 (AT12): Notes containing =CMD and =HYPERLINK never enter CSV; "
-            "FFM-1003 (−450 cents) and FFM-1006 (−7000/−7000/0 cents) verified. Manual check in "
-            "Excel/LibreOffice still open."
+            "Exercise card F04 (AT12): =CMD/=HYPERLINK excluded; FFM-1003 (−450) & FFM-1006 "
+            "(−7000/−7000/0 cents) verified. DE-1 CSV verified in Microsoft Excel 16.0 (11 cols, "
+            "0 formulas); LibreOffice Calc check still open."
         ),
         "test_references": "AT12 · test_m2_03_export_and_details.py, test_m3_02_evidence.py",
     },
@@ -215,16 +215,16 @@ BASELINE_CONTROLS: tuple[dict[str, Any], ...] = (
             "Realer Befund am 15.12.2026 (M1-01): pip-audit meldete 7 Schwachstellen in "
             "djangorestframework 3.16.1 (PYSEC-2026-3827/3828, CVE-2026-114136–114138) und "
             "pytest 8.4.2 (PYSEC-2026-1845). Aktualisiert auf DRF 3.18.3 & pytest 9.2.0; "
-            "GitHub Actions CI (#49378365684) & Live-Container (Railway + Neon PG16) grün."
+            "GitHub Actions CI (#49440478371) & Live-Container (Railway + Neon PG16) grün."
         ),
         "evidence_en": (
             "Real finding on 2026-12-15 (M1-01): pip-audit flagged 7 vulnerabilities in "
             "djangorestframework 3.16.1 (PYSEC-2026-3827/3828, CVE-2026-114136–114138) and "
             "pytest 8.4.2 (PYSEC-2026-1845). Upgraded to DRF 3.18.3 & pytest 9.2.0; "
-            "GitHub Actions CI (#49378365684) & live container (Railway + Neon PG16) green."
+            "GitHub Actions CI (#49440478371) & live container (Railway + Neon PG16) green."
         ),
         "test_references": (
-            "AT17, AT18, AT20 · GitHub Actions CI #49378365684, uv.lock, pip-audit, bandit, pg_dump"
+            "AT17, AT18, AT20 · GitHub Actions CI #49440478371, uv.lock, pip-audit, bandit, pg_dump"
         ),
     },
     {
